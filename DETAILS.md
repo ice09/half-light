@@ -1,0 +1,82 @@
+<p align="center">
+  <img src="docs/mark.svg" width="44" alt="HALF//LIGHT mark">
+</p>
+
+# HALF//LIGHT — Field Guide
+
+[← Back to README](README.md) · [Under the Hood](TECH.md)
+
+Everything you need to play, with only light spoilers.
+
+## What's inside Vesper-9
+
+- **Seven ASCII districts.** Capsule Row, Night Bazaar, Helix Spire, Glass Gardens, The Underline, Drowned Docks and Static Yard — each with its own palette, tile art, landmarks and synth mood.
+- **Five carrier relays.** Jack a dead relay `◈`, lock its drifting carrier wave twice inside the cyan band, and pull its key. The keys are SPIN, LANTERN, CONSENT, ROOT and TIDE. All five wake Dead Air Tower.
+- **Two ways to teleport.** *Blink* phases up to 6 tiles in your facing direction, straight through walls and water. *Warp* travels between mapped jacks.
+- **Ten echo tapes.** Short recovered memories hidden around the city. Each pays 12c. Find all ten to unlock a third ending at the tower. One sits in a sealed vault with no door — blink in, blink out.
+- **Locals.** Mama Volt (fixer), Juno Kade (ex-Helix), Moss (seed pirate), K-0 (dockmaster synth), Zero (arcade ghost), six passing faces and MOTHS the cat. Mama has a hot-delivery side job that pays 40c.
+- **A city that pushes back.** Red `!` fields in Static Yard drain Integrity. At zero you reboot at your last jack and lose 15c. Vending machines sell nano-stims and one permanent shell upgrade each.
+- **Three endings.** Open the feed, take Meridian's deal, or — with all ten tapes — play the whole archive through Dead Air Tower. After any ending, keep wandering or return to title.
+- **English / Deutsch.** Switch live; all dialogue, logs, objectives, manual and endings follow.
+
+## Controls
+
+| Input | Action |
+| --- | --- |
+| `WASD` / arrows | **Run** — hold to move |
+| `Shift` + direction | **Sprint** — drains Overclock, recharges when you slow down |
+| `Q` | **Blink** — phase-teleport up to 6 tiles in your facing direction (1.6s cooldown) |
+| `E` / `Space` | **Jack in** — dialogue, relay handshake, vending, Dead Air console |
+| `T` | **Warp** — pick a mapped jack |
+| `R` | **Pulse scan** — maps jacks within 18m and pings the nearest echo tape |
+| `M` | **City schematic** |
+| `H` / `?` | **Field manual** |
+| `V` | **EVO** — request a self-modification (in play mode) |
+| `/` | **Terminal** — `Esc` releases focus, `↑↓` recalls command history |
+
+Touch screens get a D-pad and `BLINK / JACK / WARP / SCAN` buttons. Progress saves automatically in `localStorage` under `halflight.save.v1`; the title screen offers Resume, New Run and Field Manual.
+
+Terminal commands: `help`, `scan`, `warp <jack>` (e.g. `warp arcade`), `status`, `echoes`, `map`, `manual`, `evolve [wish]`, `whoami`, `about`, `clear`. German aliases such as `hilfe`, `karte`, `handbuch` and `puls` work too.
+
+## Good to know
+
+- **Start here:** wake the Spin City relay in Capsule Row, then find Mama Volt in the Night Bazaar.
+- **Relay misses are free.** If the wave cursor leaves the cyan band, the counter resets — no damage, no penalty.
+- **The tower needs all five keys.** Dead Air Tower is in Static Yard; the `!` hazards are only there.
+- **Echoes ping.** Press `R` near an echo signature to get its direction and distance.
+- **Keep wandering.** After an ending, choosing **Keep Wandering** closes the ending panel and lets the queued mutation run; returning to title cancels it.
+
+## Glyph key
+
+| Glyph | Meaning |
+| --- | --- |
+| `@` | you |
+| Badge letters | locals — amber badges are key contacts, violet badges are passing faces |
+| `◈` | carrier relay — pink is dark, amber is online |
+| `☼` | Dead Air console — red while locked, reverse-video pink when ready |
+| `◎` / `○` | mapped jack / unmapped jack |
+| `▣` | vending machine |
+| `✦` | echo tape |
+| `!` | static hazard (Static Yard) |
+| `≈` `♣` `─│═` | water, trees, and box-drawing roads, rails, piers and buildings |
+
+Lettering printed on a roof is just a sign, not a person. Roof diamonds and window dots are decoration inside solid buildings.
+
+## English / Deutsch
+
+- Switch live on the title screen (`[ DE ] DEUTSCH` / `[ EN ] ENGLISH`) or the top-bar `DE / EN` chip, or open `?lang=de` / `?lang=en`.
+- Your choice persists in `localStorage` (`halflight.lang`). Logs and toasts store both languages, so old lines re-render in the new language immediately; the manual, map, HUD, dialogue and endings all reopen or update translated.
+- German places: RAUSCHHOF, HELIX-TURM, GLASGÄRTEN, KAPSELZEILE, DIE UNTERLINIE, NACHTBASAR, ERSOFFENE DOCKS. “Static” becomes *Rauschen*; keys are SPIN, LATERNE, KONSENS, WURZEL, FLUT.
+- Fonts cover German umlauts, ß and German quotation marks („ “ ‚ ‘ – — …). World signs stay English as art.
+
+## More screenshots
+
+| | |
+| :-: | :-: |
+| [![City schematic](docs/map.png)](docs/map.png) **City schematic** | [![Relay handshake](docs/pulse.png)](docs/pulse.png) **Relay handshake** |
+| [![Mutation request](docs/evo-request.png)](docs/evo-request.png) **EVO request panel** | <img src="docs/mobile.png" width="210" alt="Mobile gameplay"><br>**Touch layout** |
+
+<p align="center">
+  <img src="docs/mark.svg" width="28" alt=""><br>
+  <sub><i>Vesper-9 does not exist. Any resemblance to your city's night shift is intentional.</i></sub>
+</p>

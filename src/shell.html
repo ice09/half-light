@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06070c">
+<meta name="description" content="HALF//LIGHT — a terminal-scale cyberpunk open world for the browser. Run Vesper-9, jack its relays, warp between jacks, and find out who turned off the lights.">
+<title>HALF//LIGHT — a terminal-scale open world</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23060812'/%3E%3Cpath d='M16 3l11 13-11 13L5 16z' fill='%23ffd08a'/%3E%3Cpath d='M16 10l5 6-5 6-5-6z' fill='%23060812'/%3E%3Ccircle cx='16' cy='16' r='2.2' fill='%23ff4d88'/%3E%3C/svg%3E">
+<style>
+/*__STYLE__*/
+</style>
+</head>
+<body>
+<div id="app" class="app" data-mode="title" data-ending="">
+  <div class="crt-scan" aria-hidden="true"></div>
+  <div class="crt-vignette" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand" aria-label="HALF//LIGHT">
+      <span class="brand-mark" aria-hidden="true">◈</span>
+      <span class="brand-word">HALF<span class="brand-slash">//</span>LIGHT</span>
+      <span class="brand-ver">v0.9.3</span>
+    </div>
+    <div class="ticker" id="ticker">VESPER-9 // GRID UNSTABLE // STATIC BLEED 34% // ACID DRIZZLE</div>
+    <div class="top-actions">
+      <span class="clock" id="clock" aria-label="City time">03:07:00</span>
+      <button class="chip" id="btn-lang" type="button" title="Language / Sprache">EN</button>
+      <button class="chip evo-chip" id="btn-evolve" type="button" title="Self-modification daemon (V)">EVO</button>
+      <button class="chip" id="btn-sound" type="button" title="Toggle sound">SND <b>ON</b></button>
+      <button class="chip" id="btn-map" type="button" title="City map (M)">MAP</button>
+      <button class="chip" id="btn-help" type="button" title="Field manual (H)">?</button>
+    </div>
+  </header>
+
+  <div class="statusbar" aria-label="Status">
+    <span class="stat"><i data-en="SECTOR" data-de="SEKTOR">SECTOR</i><b id="stat-sector">03 · CAPSULE ROW</b></span>
+    <span class="stat hide-md"><i data-en="GRID" data-de="NETZ">GRID</i><b id="stat-xy">015,090</b></span>
+    <span class="stat"><i data-en="INTEGRITY" data-de="INTEGRITÄT">INTEGRITY</i><b id="stat-integrity" class="pips amber">██████████</b></span>
+    <span class="stat hide-sm"><i data-en="OVERCLOCK" data-de="OVERCLOCK">OVERCLOCK</i><b id="stat-overclock" class="pips cyan">██████████</b></span>
+    <span class="stat"><i data-en="RELAYS" data-de="RELAIS">RELAYS</i><b id="stat-relays" class="pips hot">◇◇◇◇◇</b></span>
+    <span class="stat hide-sm"><i data-en="ECHOES" data-de="ECHOS">ECHOES</i><b id="stat-echoes">00/10</b></span>
+    <span class="stat push"><i data-en="CREDITS" data-de="CREDITS">CREDITS</i><b id="stat-credits" class="amber">¤10</b></span>
+  </div>
+
+  <main class="layout">
+    <section class="world-pane" aria-label="World viewport">
+      <div class="pane-head">
+        <span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="pane-path" id="pane-path">/dev/vesper/capsule_row</span>
+        <span class="pane-meta" id="pane-meta">GRID 220×112</span>
+      </div>
+
+      <div class="viewport" id="viewport" tabindex="-1">
+        <div id="grid" class="grid" aria-hidden="true"></div>
+        <div class="vp-glow" aria-hidden="true"></div>
+        <div class="vp-scan" aria-hidden="true"></div>
+        <div class="vp-vignette" aria-hidden="true"></div>
+        <div class="vp-pulse" id="vp-pulse" aria-hidden="true"></div>
+        <div class="vp-glitch" id="vp-glitch" aria-hidden="true"></div>
+
+        <div class="vp-district" id="vp-district" aria-live="polite">
+          <span class="d-idx">SECTOR 03</span>
+          <span class="d-name">CAPSULE ROW</span>
+          <span class="d-desc">home, supposedly</span>
+        </div>
+
+        <div class="vp-toast" id="vp-toast" role="status"></div>
+
+        <button class="vp-prompt" id="vp-prompt" type="button" hidden>
+          <kbd>E</kbd><span id="vp-prompt-text">JACK RELAY</span>
+        </button>
+
+        <div class="touch" id="touch" aria-label="Touch controls">
+          <div class="dpad" aria-label="Run">
+            <button type="button" data-move="up" aria-label="Run up">▲</button>
+            <button type="button" data-move="left" aria-label="Run left">◀</button>
+            <button type="button" data-move="down" aria-label="Run down">▼</button>
+            <button type="button" data-move="right" aria-label="Run right">▶</button>
+          </div>
+          <div class="tacts" aria-label="Actions">
+            <button type="button" class="tact" id="t-blink"><span data-en="BLINK" data-de="BLINK">BLINK</span><small>Q</small></button>
+            <button type="button" class="tact primary" id="t-jack"><span data-en="JACK" data-de="JACK">JACK</span><small>E</small></button>
+            <button type="button" class="tact" id="t-warp"><span data-en="WARP" data-de="WARP">WARP</span><small>T</small></button>
+            <button type="button" class="tact" id="t-scan"><span data-en="SCAN" data-de="SCAN">SCAN</span><small>R</small></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="pane-foot">
+        <div class="keys">
+          <span><kbd>WASD</kbd> <span data-en="RUN" data-de="LAUFEN">RUN</span></span>
+          <span><kbd>SHIFT</kbd> <span data-en="SPRINT" data-de="SPRINT">SPRINT</span></span>
+          <span><kbd>Q</kbd> <span data-en="BLINK" data-de="BLINK">BLINK</span></span>
+          <span><kbd>E</kbd> <span data-en="JACK" data-de="JACK">JACK</span></span>
+          <span><kbd>T</kbd> <span data-en="WARP" data-de="WARP">WARP</span></span>
+          <span><kbd>R</kbd> <span data-en="PULSE" data-de="IMPULS">PULSE</span></span>
+          <span class="hide-sm"><kbd>M</kbd> <span data-en="MAP" data-de="KARTE">MAP</span></span>
+          <span class="hide-sm"><kbd>/</kbd> <span data-en="CMD" data-de="CMD">CMD</span></span>
+        </div>
+        <div class="foot-status">
+          <span><span data-en="BLINK" data-de="BLINK">BLINK</span> <b id="foot-blink">↓ READY</b></span>
+          <span><span data-en="PULSE" data-de="IMPULS">PULSE</span> <b id="foot-pulse">READY</b></span>
+        </div>
+      </div>
+    </section>
+
+    <aside class="sidebar" aria-label="Terminal sidebar">
+      <section class="panel map-panel">
+        <div class="panel-head"><span data-en="SIGNAL MAP" data-de="SIGNALKARTE">SIGNAL MAP</span><span class="dim" id="map-coords">N 00° / E 00°</span></div>
+        <div class="map-wrap" id="map-wrap" role="img" aria-label="Schematic map of Vesper-9"></div>
+        <div class="map-legend">
+          <span><i class="lg jk"></i><span data-en="JACK" data-de="JACK">JACK</span></span>
+          <span><i class="lg rl"></i><span data-en="RELAY" data-de="RELAIS">RELAY</span></span>
+          <span><i class="lg ob"></i><span data-en="THREAD" data-de="SPUR">THREAD</span></span>
+          <span class="push" id="map-count">1/8</span>
+        </div>
+      </section>
+
+      <section class="panel mission-panel">
+        <div class="panel-head"><span data-en="ACTIVE THREAD" data-de="AKTIVE SPUR">ACTIVE THREAD</span><span class="dim" id="mission-id">01</span></div>
+        <div class="mission">
+          <div class="mission-title" id="mission-title">BOOT THE GRID</div>
+          <p class="mission-text" id="mission-text">Find the dead relay in Capsule Row and lock its carrier wave.</p>
+          <div class="mission-nav" id="mission-nav">▸ RELAY // 00m</div>
+          <div class="relay-track" id="relay-track" aria-label="Carrier relays"></div>
+          <div class="side-job" id="side-job" hidden>
+            <div class="side-head"><span data-en="SIDE JOB" data-de="NEBENJOB">SIDE JOB</span><b id="side-state">OPEN</b></div>
+            <p id="side-text"></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel wave-panel">
+        <div class="panel-head"><span data-en="STATIC BLEED" data-de="RAUSCHPEGEL">STATIC BLEED</span><span class="hot" id="val-static">34%</span></div>
+        <svg class="wave" id="wave" viewBox="0 0 280 42" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <div class="sig-foot"><span id="sig-foot">ACID DRIZZLE · 14°C · WIND ↗</span><span id="sig-freq">88.1 MHz</span></div>
+      </section>
+    </aside>
+  </main>
+
+  <section class="terminal" id="terminal" aria-label="Terminal">
+    <div class="terminal-log" id="log" role="log" aria-live="polite"></div>
+    <form class="terminal-input" id="cmd-form" autocomplete="off">
+      <label for="cmd">rook@vesper:~$</label>
+      <input id="cmd" name="cmd" type="text" maxlength="90" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="press / to type · 'help' lists commands" aria-label="Terminal command">
+      <span class="cmd-hint" id="cmd-hint" data-en="STDOUT" data-de="AUSGABE">STDOUT</span>
+    </form>
+  </section>
+
+  <div class="overlay" id="overlay" hidden>
+    <div class="modal" id="overlay-card" role="dialog" aria-modal="true" aria-label="Dialog"></div>
+  </div>
+
+  <div class="overlay title-screen" id="title-screen" role="dialog" aria-modal="true" aria-label="HALF//LIGHT title screen">
+    <div class="title-inner">
+      <div class="title-top">
+        <span data-en="VESPER-9 // PUBLIC-ACCESS TERMINAL" data-de="VESPER-9 // ÖFFENTLICHES TERMINAL">VESPER-9 // PUBLIC-ACCESS TERMINAL</span>
+        <span class="hide-sm" data-en="NODE 07 · 03:07 AM · GRID UNSTABLE" data-de="KNOTEN 07 · 03:07 UHR · NETZ INSTABIL">NODE 07 · 03:07 AM · GRID UNSTABLE</span>
+      </div>
+
+      <pre class="logo" aria-label="HALF LIGHT"><span class="lh">█ █ ▄▀█ █   ███</span>   <span class="ll">█   ███ ▄▀▀ █ █ ███</span>
+<span class="lh">███ █▀█ █   ██ </span>   <span class="ll">█    █  █ █ ███  █ </span>
+<span class="lh">█ █ █ █ ███ █  </span>   <span class="ll">███ ███ ▀▀▀ █ █  █ </span></pre>
+
+      <div class="title-slash" data-html-en='<span>//</span> A TERMINAL-SCALE OPEN WORLD <span>//</span> BUILD 0.9.3' data-html-de='<span>//</span> EINE OPEN WORLD IM TERMINALFORMAT <span>//</span> BUILD 0.9.3'><span>//</span> A TERMINAL-SCALE OPEN WORLD <span>//</span> BUILD 0.9.3</div>
+
+      <p class="title-blurb" data-html-en='The lights went out three nights ago. The relays stopped humming, the neons started lying, and nobody in <span class="nw">Vesper-9</span> remembers who pulled the plug. <span class="hl">Tonight, you&#39;re the glitch.</span>' data-html-de='Vor drei Nächten ist das Licht ausgegangen. Die Relais verstummten, die Neons logen, und niemand in <span class="nw">Vesper-9</span> weiß noch, wer den Stecker gezogen hat. <span class="hl">Heute Nacht bist du der Fehler im System.</span>'>The lights went out three nights ago. The relays stopped humming, the neons started lying, and nobody in <span class="nw">Vesper-9</span> remembers who pulled the plug. <span class="hl">Tonight, you're the glitch.</span></p>
+
+      <div class="title-facts">
+        <div><b>07</b><span data-en="DISTRICTS" data-de="BEZIRKE">DISTRICTS</span></div>
+        <div><b>24K</b><span data-en="TILES OF CITY" data-de="KACHELN STADT">TILES OF CITY</span></div>
+        <div><b>08</b><span data-en="WARP JACKS" data-de="WARP-JACKS">WARP JACKS</span></div>
+        <div><b>10</b><span data-en="ECHO TAPES" data-de="ECHO-BÄNDER">ECHO TAPES</span></div>
+        <div><b>03</b><span data-en="ENDINGS" data-de="ENDEN">ENDINGS</span></div>
+      </div>
+
+      <div class="title-actions">
+        <button class="btn-big primary" id="btn-start" type="button"><span>[ ENTER ]</span> JACK IN</button>
+        <button class="btn-big" id="btn-resume" type="button" hidden><span>[ R ]</span> RESUME RUN</button>
+        <button class="btn-big ghostbtn" id="btn-howto" type="button"><span>[ H ]</span> FIELD MANUAL</button>
+        <button class="btn-big ghostbtn" id="title-lang" type="button"><span>[ DE ]</span> DEUTSCH</button>
+      </div>
+
+      <div class="boot-lines" aria-hidden="true" data-html-en='<div><i>&gt;</i> mount /dev/vesper ................ <b>ok</b> <em>(degraded)</em></div>
+        <div><i>&gt;</i> carrier relays ................. <b class="bad">0 / 5</b></div>
+        <div><i>&gt;</i> static bleed ................... <b class="bad">34% and rising</b></div>
+        <div><i>&gt;</i> resident courier ............... <b>ROOK</b> <em>(unlicensed)</em></div>
+        <div><i>&gt;</i> uplink ready. press enter to wake up<span class="blink">▮</span></div>' data-html-de='<div><i>&gt;</i> mount /dev/vesper ................ <b>ok</b> <em>(beeinträchtigt)</em></div>
+        <div><i>&gt;</i> trägerrelais .................. <b class="bad">0 / 5</b></div>
+        <div><i>&gt;</i> rauschpegel ................... <b class="bad">34 % und steigend</b></div>
+        <div><i>&gt;</i> ansässiger kurier ............. <b>ROOK</b> <em>(ohne Lizenz)</em></div>
+        <div><i>&gt;</i> uplink bereit. enter zum aufwachen<span class="blink">▮</span></div>'>
+        <div><i>&gt;</i> mount /dev/vesper ................ <b>ok</b> <em>(degraded)</em></div>
+        <div><i>&gt;</i> carrier relays ................. <b class="bad">0 / 5</b></div>
+        <div><i>&gt;</i> static bleed ................... <b class="bad">34% and rising</b></div>
+        <div><i>&gt;</i> resident courier ............... <b>ROOK</b> <em>(unlicensed)</em></div>
+        <div><i>&gt;</i> uplink ready. press enter to wake up<span class="blink">▮</span></div>
+      </div>
+
+      <div class="title-foot" data-html-en='<span><kbd>WASD</kbd> run</span><span><kbd>SHIFT</kbd> sprint</span><span><kbd>Q</kbd> blink</span><span><kbd>E</kbd> jack</span><span><kbd>T</kbd> warp</span><span><kbd>R</kbd> pulse</span><span><kbd>M</kbd> map</span>
+        <span class="touch-tip">TOUCH · D-PAD RUN · JACK · BLINK · WARP · SCAN</span>' data-html-de='<span><kbd>WASD</kbd> laufen</span><span><kbd>SHIFT</kbd> sprint</span><span><kbd>Q</kbd> blink</span><span><kbd>E</kbd> jack</span><span><kbd>T</kbd> warp</span><span><kbd>R</kbd> impuls</span><span><kbd>M</kbd> karte</span>
+        <span class="touch-tip">TOUCH · STEUERKREUZ LAUFEN · JACK · BLINK · WARP · SCAN</span>'>
+        <span><kbd>WASD</kbd> run</span><span><kbd>SHIFT</kbd> sprint</span><span><kbd>Q</kbd> blink</span><span><kbd>E</kbd> jack</span><span><kbd>T</kbd> warp</span><span><kbd>R</kbd> pulse</span><span><kbd>M</kbd> map</span>
+        <span class="touch-tip">TOUCH · D-PAD RUN · JACK · BLINK · WARP · SCAN</span>
+      </div>
+    </div>
+  </div>
+
+  <noscript><div class="noscript">HALF//LIGHT needs JavaScript to boot the grid.</div></noscript>
+</div>
+<script>
+/*__GAME__*/
+</script>
+</body>
+</html>

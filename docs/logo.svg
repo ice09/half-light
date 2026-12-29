@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360" role="img" aria-labelledby="hlTitle hlDesc">
+  <title id="hlTitle">HALF//LIGHT — a terminal-scale cyberpunk open world</title>
+  <desc id="hlDesc">A glowing diamond mark, the wordmark HALF//LIGHT, and a small terminal window that rewrites the city into _v1.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#090b16"/>
+      <stop offset="0.55" stop-color="#06070d"/>
+      <stop offset="1" stop-color="#0a0712"/>
+    </linearGradient>
+    <radialGradient id="glowPink" cx="88%" cy="0%" r="62%">
+      <stop offset="0" stop-color="#ff4d88" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#ff4d88" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowCyan" cx="4%" cy="100%" r="58%">
+      <stop offset="0" stop-color="#63e6f0" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#63e6f0" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="markGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff1d6"/>
+      <stop offset="0.48" stop-color="#ffd08a"/>
+      <stop offset="1" stop-color="#ff4d88"/>
+    </linearGradient>
+    <linearGradient id="rule" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ff4d88" stop-opacity="0"/>
+      <stop offset="0.25" stop-color="#ff4d88" stop-opacity="0.65"/>
+      <stop offset="0.5" stop-color="#ffd08a" stop-opacity="0.55"/>
+      <stop offset="0.75" stop-color="#63e6f0" stop-opacity="0.65"/>
+      <stop offset="1" stop-color="#63e6f0" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse">
+      <path d="M 30 0 L 0 0 0 30" fill="none" stroke="#24263a" stroke-width="0.6" opacity="0.55"/>
+    </pattern>
+    <pattern id="dots" width="8" height="8" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="0.7" fill="#3b3e5a" opacity="0.45"/>
+    </pattern>
+    <pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect width="4" height="1" fill="#000000" opacity="0.26"/>
+    </pattern>
+    <filter id="softGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <clipPath id="frameClip">
+      <rect x="0" y="0" width="1200" height="360" rx="14"/>
+    </clipPath>
+    <style>
+      .mono { font-family: 'IBM Plex Mono', 'DejaVu Sans Mono', 'Liberation Mono', ui-monospace, monospace; }
+      .eyebrow { font-size: 10px; letter-spacing: 3.2px; fill: #6f6a84; }
+      .meta { font-size: 9.5px; letter-spacing: 2.1px; fill: #6f6a84; }
+      .pill { font-size: 11px; letter-spacing: 1.5px; fill: #ebe4d4; }
+      .term { font-size: 11px; letter-spacing: 0.2px; }
+      .cursor { animation: blink 1.1s steps(1) infinite; }
+      .sweep { animation: sweep 7s linear infinite; }
+      @keyframes blink { 0%, 55% { opacity: 1; } 56%, 100% { opacity: 0; } }
+      @keyframes sweep { 0% { transform: translateY(0); } 100% { transform: translateY(360px); } }
+      @media (prefers-reduced-motion: reduce) { .cursor, .sweep { animation: none; } }
+    </style>
+  </defs>
+
+  <g clip-path="url(#frameClip)">
+    <rect width="1200" height="360" fill="url(#bg)"/>
+    <rect width="1200" height="360" fill="url(#glowPink)"/>
+    <rect width="1200" height="360" fill="url(#glowCyan)"/>
+    <rect width="1200" height="360" fill="url(#grid)"/>
+    <rect width="1200" height="360" fill="url(#dots)" opacity="0.6"/>
+
+    <!-- faint slashes in the back -->
+    <g opacity="0.11" fill="#ff4d88" transform="skewX(-14)">
+      <rect x="876" y="0" width="12" height="360"/>
+      <rect x="902" y="0" width="12" height="360"/>
+    </g>
+    <g opacity="0.07" fill="#63e6f0" transform="skewX(-14)">
+      <rect x="948" y="0" width="7" height="360"/>
+      <rect x="968" y="0" width="7" height="360"/>
+    </g>
+
+    <!-- sweep + scanlines -->
+    <rect class="sweep" x="0" y="-70" width="1200" height="70" fill="#63e6f0" opacity="0.035"/>
+    <rect width="1200" height="360" fill="url(#scan)" opacity="0.65"/>
+
+    <!-- outer frame + corner brackets -->
+    <rect x="10" y="10" width="1180" height="340" rx="8" fill="none" stroke="#24263a" stroke-width="1"/>
+    <path d="M 10 62 V 22 Q 10 10 22 10 H 62" fill="none" stroke="#ff4d88" stroke-width="2.6"/>
+    <path d="M 1138 350 H 1178 Q 1190 350 1190 338 V 298" fill="none" stroke="#63e6f0" stroke-width="2.6"/>
+    <path d="M 10 22 V 10 H 22" fill="none" stroke="#fff1d6" stroke-width="2.6" opacity="0.75"/>
+
+    <!-- signal mark -->
+    <g transform="translate(114 176)">
+      <rect x="-98" y="-98" width="196" height="196" fill="none" stroke="#24263a" stroke-dasharray="2 7" stroke-width="1" opacity="0.8"/>
+      <line x1="-118" y1="0" x2="-98" y2="0" stroke="#6f6a84" stroke-width="1"/>
+      <line x1="98" y1="0" x2="118" y2="0" stroke="#6f6a84" stroke-width="1"/>
+      <line x1="0" y1="-118" x2="0" y2="-98" stroke="#6f6a84" stroke-width="1"/>
+      <line x1="0" y1="98" x2="0" y2="118" stroke="#6f6a84" stroke-width="1"/>
+      <polygon points="0,-80 80,0 0,80 -80,0" fill="#070912" stroke="url(#markGrad)" stroke-width="4.5" filter="url(#softGlow)"/>
+      <polygon points="0,-51 51,0 0,51 -51,0" fill="#ff4d88" opacity="0.94"/>
+      <polygon points="0,-30 30,0 0,30 -30,0" fill="#070912"/>
+      <circle r="8" fill="#63e6f0"/>
+      <circle r="16" fill="none" stroke="#63e6f0" stroke-width="1.4" opacity="0.55"/>
+      <path d="M -64 -64 L -78 -78 M 64 -64 L 78 -78 M -64 64 L -78 78 M 64 64 L 78 78" stroke="#ffd08a" stroke-width="1.2" opacity="0.55"/>
+    </g>
+
+    <!-- wordmark -->
+    <text x="230" y="176" class="mono" font-size="88" font-weight="700" letter-spacing="0">
+      <tspan fill="#fff1d6">HALF</tspan><tspan fill="#ff4d88">//</tspan><tspan fill="#63e6f0">LIGHT</tspan>
+    </text>
+    <text x="234" y="213" class="mono" font-size="15" letter-spacing="4.2" fill="#a49db4">A TERMINAL-SCALE CYBERPUNK OPEN WORLD</text>
+
+    <!-- pills -->
+    <g class="mono">
+      <rect x="232" y="236" width="118" height="28" rx="3" fill="#7ef0b8" fill-opacity="0.06" stroke="#7ef0b8" stroke-opacity="0.55"/>
+      <text x="248" y="254" class="pill" fill="#9df6c8">EN / DE</text>
+      <rect x="360" y="236" width="170" height="28" rx="3" fill="#ffd08a" fill-opacity="0.06" stroke="#ffd08a" stroke-opacity="0.55"/>
+      <text x="375" y="254" class="pill" fill="#ffe2b5">SINGLE HTML FILE</text>
+      <rect x="540" y="236" width="176" height="28" rx="3" fill="#b79dff" fill-opacity="0.06" stroke="#b79dff" stroke-opacity="0.55"/>
+      <text x="555" y="254" class="pill" fill="#d7c5ff">SELF-MODIFYING</text>
+    </g>
+    <text x="234" y="300" class="mono" font-size="10.5" letter-spacing="1.1" fill="#6f6a84">&gt; no dependencies · offline first · endless rewrites</text>
+
+    <!-- terminal card -->
+    <g transform="translate(850 68)">
+      <rect width="292" height="222" rx="5" fill="#070912" stroke="#3b3e5a" stroke-width="1.2"/>
+      <rect width="292" height="24" rx="5" fill="#0d1020"/>
+      <rect y="18" width="292" height="6" fill="#0d1020"/>
+      <line x1="0" y1="24" x2="292" y2="24" stroke="#24263a"/>
+      <circle cx="14" cy="12" r="3.5" fill="#ff4d88" opacity="0.85"/>
+      <circle cx="26" cy="12" r="3.5" fill="#ffd08a" opacity="0.85"/>
+      <circle cx="38" cy="12" r="3.5" fill="#63e6f0" opacity="0.85"/>
+      <text x="54" y="15.5" class="mono" font-size="9" letter-spacing="1.4" fill="#6f6a84">evo://compile/manual</text>
+      <text x="278" y="15.5" text-anchor="end" class="mono" font-size="8.5" letter-spacing="1" fill="#6f6a84">_v1</text>
+
+      <g class="mono term">
+        <text x="16" y="48" fill="#6f6a84">$ <tspan fill="#ebe4d4">node server.mjs</tspan></text>
+        <text x="16" y="68" fill="#7ef0b8">[half//light] daemon on :8787</text>
+        <text x="16" y="94" fill="#6f6a84">$ <tspan fill="#ffd08a">press V in Vesper-9</tspan></text>
+        <text x="16" y="114" fill="#a49db4">&gt; rewriting the city ...</text>
+        <text x="16" y="134" fill="#63e6f0">&gt; _v1 ready <tspan fill="#ffd08a">ACID DAWN</tspan></text>
+        <text x="16" y="154" fill="#a49db4">&gt; redirect <tspan fill="#ebe4d4">/_v1/?evo=1</tspan></text>
+        <text x="16" y="180" fill="#7ef0b8">&#10003; save resumed <tspan fill="#6f6a84">·</tspan> <tspan fill="#ffd08a">credits 86</tspan></text>
+        <text x="16" y="200" fill="#6f6a84">rook@vesper:~$ <tspan class="cursor" fill="#ffd08a">&#9615;</tspan></text>
+      </g>
+    </g>
+
+    <!-- footer meta -->
+    <line x1="34" y1="326" x2="1166" y2="326" stroke="url(#rule)" stroke-width="1"/>
+    <text x="34" y="344" class="mono meta">HALFLIGHT OS 0.9.3 // VESPER-9</text>
+    <text x="1166" y="344" text-anchor="end" class="mono meta">03:07 // CARRIER FEED LIVE</text>
+  </g>
+</svg>

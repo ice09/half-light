@@ -1,0 +1,6 @@
+test/artifacts/
+node_modules/
+lineage.json
+lineage.corrupt-*.json
+_v*/
+server.log
