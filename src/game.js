@@ -664,6 +664,30 @@ function scatterHazards() {
   }
 }
 
+function buildStormCache() {
+  // North-east Static Yard: a walled storm cache (high-value echo) with a risky
+  // hazard belt in front, safe lanes around it and a cracked west wall to blink through.
+  for (let y = 4; y <= 13; y++) for (let x = 52; x <= 62; x++) {
+    if (x <= 55 && y <= 7) continue; // keep the old tenement block west of the cache
+    tile(x, y, '·', 'u', 0, K.FLOOR);
+  }
+  box(57, 4, 5, 4, 'n', 'u', '▒', 'sharp');
+  for (let y = 4; y <= 7; y++) putSolid(62, y, '▓', 'n'); // thick east wall keeps blink landings inside
+  clearFloor(58, 5, 60, 6, '·', 'u', true);
+  tile(59, 7, '·', 'u', 0, K.FLOOR);          // south door
+  putSolid(57, 6, '▚', 'A');                    // cracked west wall: blink clue
+  for (let y = 9; y <= 11; y++) for (let x = 56; x <= 60; x++) {
+    tile(x, y, '!', ((x + y) % 3 === 0 ? 'P' : 'r'), 0, K.HAZ); HAZ[ID(x, y)] = 1;
+  }
+  // guaranteed safe lanes west and east of the hazard belt
+  for (let y = 8; y <= 13; y++) {
+    tile(54, y, '·', 'u', 0, K.FLOOR);
+    tile(55, y, '·', 'u', 0, K.FLOOR);
+    tile(61, y, '·', 'u', 0, K.FLOOR);
+  }
+  floorText(51, 8, 'CRACK↗', 'y');              // hint at the alley leading to the cracked wall
+}
+
 function ensureSpot(x, y, cl = 'm', radius = 1) {
   const i = ID(x, y);
   if (!SOL[i]) return;
@@ -709,6 +733,7 @@ function generateWorld() {
     if (SOL[ID(n.x, n.y)]) ensureSpot(n.x, n.y, d && d.id === 'gardens' ? 'e' : d && d.id === 'static' ? 'u' : 'm', 1);
   }
   scatterHazards();
+  buildStormCache();
   // map frame
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     if (x < 2 || y < 2 || x > 217 || y > 109) {
@@ -841,7 +866,7 @@ const ECHOES = [
     title:{en:'WEATHER REPORT', de:'WETTERBERICHT'},
     text:{en:'Emergency broadcast, looped: <span class="amber">"Tonight: acid drizzle, light static, chance of forgetting your mother\'s maiden name. Tomorrow: same. Tomorrow: same. Tomorrow:—"</span> The loop has run for nine years. Nobody noticed when it became true.',
           de:'Notdurchsage in Endlosschleife: <span class="amber">„Heute Nacht: saurer Niesel, leichte Störung, vereinzelt vergisst man den Geburtsnamen der Mutter. Morgen: dasselbe. Morgen: dasselbe. Morgen:—“</span> Die Schleife läuft seit neun Jahren. Niemand hat gemerkt, wann sie wahr wurde.'} },
-  { id:'e9',  x:59,  y:6,   district:'static',
+  { id:'e9',  x:59,  y:6,   district:'static', value:36,
     title:{en:'TEST PATTERN', de:'TESTBILD'},
     text:{en:'Engineer\'s voice: <span class="amber">"If you\'re hearing this, the tower is still on. Good. WHITEOUT can erase a record, but it can\'t erase a habit. Press record. Press record. Press record."</span>',
           de:'Stimme eines Technikers: <span class="amber">„Wenn du das hörst, läuft der Turm noch. Gut. WHITEOUT kann eine Aufnahme löschen, aber keine Gewohnheit. Aufnahme drücken. Aufnahme drücken. Aufnahme drücken.“</span>'} },
@@ -1229,6 +1254,7 @@ const Sound = {
   echo() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.tone(f, .34, 'triangle', .055, null, i * .085)); },
   relay() { [261.6, 329.6, 392, 523.25, 659.25].forEach((f, i) => this.tone(f * (i === 4 ? 1 : 1), .5, i === 0 ? 'sine' : 'triangle', .06, null, i * .075)); },
   pulseHit(step = 1) { this.tone(step > 1 ? 880 : 660, .11, 'square', .045); this.tone(step > 1 ? 1320 : 990, .16, 'triangle', .04, null, .06); },
+  pulsePerfect() { this.tone(1320, .09, 'square', .05); this.tone(1760, .15, 'triangle', .05, null, .05); this.tone(2637, .22, 'sine', .035, null, .12); },
   buy() { this.tone(1040, .07, 'square', .04); this.tone(1560, .12, 'triangle', .04, null, .07); },
   ending(kind) {
     if (kind === 'deal') { [196, 185, 174.6, 164.8].forEach((f, i) => this.tone(f, 1.1, 'sine', .055, null, i * .18)); }
@@ -1788,8 +1814,8 @@ function afterStep() {
       if (!seenDistricts.has(d.id)) {
         seenDistricts.add(d.id);
         addLogL('MAP', `<strong>${esc(d.name.en)}</strong> — ${esc(d.desc.en)}.`, `<strong>${esc(d.name.de)}</strong> — ${esc(d.desc.de)}.`);
-        if (d.id === 'static') addLogL('TIP', 'Red <strong>!</strong> fields are static bleed. Do not stand in them — blink across or sprint.',
-                                              'Rote <strong>!</strong>-Felder sind Rauschen. Stell dich nicht hinein — blink dich durch oder sprint.');
+        if (d.id === 'static') addLogL('TIP', 'Red <strong>!</strong> fields are static bleed. Do not stand in them — blink across or sprint. Amber <strong>▚</strong> walls are cracked: blink through.',
+                                              'Rote <strong>!</strong>-Felder sind Rauschen. Stell dich nicht hinein — blink dich durch oder sprint. Bernsteinfarbene <strong>▚</strong>-Wände sind rissig: blink hindurch.');
       }
     }
   } else lastRuntimeDistrict = null;
@@ -1991,7 +2017,7 @@ function manualBodyEn() {
     </div>
     <div class="manual-col">
       <h3>THE GRID</h3>
-      <p><b>Carrier relays — ◈.</b> Five dead relays hold the city's carrier keys: SPIN, LANTERN, CONSENT, ROOT, TIDE. Jack a relay, lock its carrier wave twice in the cyan band, and the key is yours. All five wake Dead Air Tower.</p>
+      <p><b>Carrier relays — ◈.</b> Five dead relays hold the city's carrier keys: SPIN, LANTERN, CONSENT, ROOT, TIDE. Jack a relay, lock its carrier wave twice in the cyan band, and the key is yours. A lock in the thin gold center is a <b>PERFECT</b> lock: +5c and +2 integrity each. All five wake Dead Air Tower.</p>
       <p><b>WHITEOUT — ☼.</b> Something is broadcasting from Static Yard. Find out what it wants at the Dead Air console once five relays are online.</p>
       <p><b>The Static — !.</b> Red ! fields in Static Yard drain Integrity while you stand in them. Step out, blink across, or sprint. If Integrity hits zero you reboot at your last jack and lose 15c. Elsewhere it slowly self-repairs.</p>
       <p><b>Echo tapes — ✦.</b> Ten memories are hidden around Vesper-9. Each pays 12c. Find all ten and a third ending unlocks at the tower. Some rooms have no doors.</p>
@@ -2002,7 +2028,7 @@ function manualBodyEn() {
     </div>
     <div class="manual-wide">
       <h3>GLYPH KEY</h3>
-      <p><code>@</code> you · <code>◈</code> relay (pink = dark, amber = online) · <code>☼</code> Dead Air console · <code>◎</code> mapped jack · <code>○</code> unmapped jack · <code>▣</code> vending machine · <code>✦</code> echo tape · <code>!</code> static hazard · <code>≈</code> water · <code>♣</code> tree.</p>
+      <p><code>@</code> you · <code>◈</code> relay (pink = dark, amber = online) · <code>☼</code> Dead Air console · <code>◎</code> mapped jack · <code>○</code> unmapped jack · <code>▣</code> vending machine · <code>✦</code> echo tape · <code>!</code> static hazard · <code>▚</code> cracked wall (blink through) · <code>≈</code> water · <code>♣</code> tree.</p>
       <p>Locals wear bright badge letters — amber for key contacts, violet for passing faces. Lettering printed on a roof is a sign, not a person. Box-drawing lines are buildings, roads and rails; shaded blocks are roofs and walls.</p>
       <h3>SELF-MODIFICATION</h3>
       <p>The mutation daemon listens on <code>POST /api/evolve</code> and writes each new build to <code>_v1/</code>, <code>_v2/</code>, … on this server. Press <b>V</b> (or the <b>EVO</b> chip) to send a request with your own directive. Real milestones trigger it automatically: first relay, all five relays, the noodle delivery, all ten tapes, and every ending. Your save carries over.</p>
@@ -2030,7 +2056,7 @@ function manualBodyDe() {
     </div>
     <div class="manual-col">
       <h3>DAS NETZ</h3>
-      <p><b>Trägerrelais — ◈.</b> Fünf tote Relais hüten die Trägerschlüssel der Stadt: SPIN, LATERNE, KONSENS, WURZEL, FLUT. Zapfe ein Relais an, raste seine Trägerwelle zweimal im cyanfarbenen Band ein, und der Schlüssel gehört dir. Alle fünf wecken den Dead-Air-Turm.</p>
+      <p><b>Trägerrelais — ◈.</b> Fünf tote Relais hüten die Trägerschlüssel der Stadt: SPIN, LATERNE, KONSENS, WURZEL, FLUT. Zapfe ein Relais an, raste seine Trägerwelle zweimal im cyanfarbenen Band ein, und der Schlüssel gehört dir. Ein Lock im schmalen goldenen Zentrum ist ein <b>PERFECT</b>-Lock: +5c und +2 Integrität pro Lock. Alle fünf wecken den Dead-Air-Turm.</p>
       <p><b>WHITEOUT — ☼.</b> Etwas sendet aus dem Rauschhof. Finde am Dead-Air-Pult heraus, was es will, sobald fünf Relais online sind.</p>
       <p><b>Das Rauschen — !.</b> Rote !-Felder im Rauschhof saugen an deiner Integrität, solange du darin stehst. Geh raus, blink dich durch oder sprint. Bei null startest du an deinem letzten Jack neu und verlierst 15 c. Sonst repariert sich die Integrität langsam von selbst.</p>
       <p><b>Echo-Bänder — ✦.</b> Zehn Erinnerungen liegen in Vesper-9 versteckt. Jedes bringt 12 c. Finde alle zehn, dann schaltet sich am Turm ein drittes Ende frei. Manche Räume haben keine Tür.</p>
@@ -2041,7 +2067,7 @@ function manualBodyDe() {
     </div>
     <div class="manual-wide">
       <h3>ZEICHENERKLÄRUNG</h3>
-      <p><code>@</code> du · <code>◈</code> Relais (pink = dunkel, amber = online) · <code>☼</code> Dead-Air-Pult · <code>◎</code> kartierter Jack · <code>○</code> unkartierter Jack · <code>▣</code> Automat · <code>✦</code> Echo-Band · <code>!</code> Rauschfeld · <code>≈</code> Wasser · <code>♣</code> Baum.</p>
+      <p><code>@</code> du · <code>◈</code> Relais (pink = dunkel, amber = online) · <code>☼</code> Dead-Air-Pult · <code>◎</code> kartierter Jack · <code>○</code> unkartierter Jack · <code>▣</code> Automat · <code>✦</code> Echo-Band · <code>!</code> Rauschfeld · <code>▚</code> rissige Wand (durchblinken) · <code>≈</code> Wasser · <code>♣</code> Baum.</p>
       <p>Einheimische tragen helle Buchstaben-Marken — amber für Schlüsselpersonen, violett für Laufkundschaft. Buchstaben auf einem Dach sind ein Schild, keine Person. Kastenlinien sind Gebäude, Straßen und Schienen; schattierte Blöcke sind Dächer und Wände.</p>
       <h3>SELBSTMODIFIKATION</h3>
       <p>Der Mutationsdaemon lauscht auf <code>POST /api/evolve</code> und schreibt jeden neuen Build als <code>_v1/</code>, <code>_v2/</code>, … auf diesem Server. Drück <b>V</b> (oder den <b>EVO</b>-Chip), um mit einem eigenen Wunsch einen Umbau zu beauftragen. Echte Meilensteine lösen ihn automatisch aus: erstes Relais, alle fünf Relais, die Nudellieferung, alle zehn Bänder und jedes Ende. Dein Spielstand wandert mit.</p>
@@ -2146,13 +2172,15 @@ function buyShell(id) {
 }
 
 function openEchoModal(e, idx, count) {
+  const value = e.value || 12, storm = value > 12;
   const body = modalShell(`echo://tape-${pad2(idx)}`, L('MAGNETIC ARCHIVE · RECOVERED', 'MAGNETBANDARCHIV · GEBORGEN'), `<div class="dlg">
     <pre class="portrait p-white" aria-hidden="true">${PORTRAITS.tape}</pre>
     <div class="dlg-main">
       <div class="dlg-kicker">${L('ECHO TAPE', 'ECHO-BAND')} ${pad2(idx)} / 10 · ${dName(DISTRICT[e.district])}</div>
       <h2 class="dlg-name">${esc(echoTitle(e))}</h2>
-      <div class="dlg-role">${L('recovered memory · archive +12c', 'gefundene Erinnerung · Archiv +12c')}</div>
+      <div class="dlg-role">${storm ? L(`recovered memory · storm cache · archive +${value}c`, `gefundene Erinnerung · Sturm-Cache · Archiv +${value}c`) : L('recovered memory · archive +12c', 'gefundene Erinnerung · Archiv +12c')}</div>
       <div class="dlg-text"><p>${echoText(e)}</p></div>
+      ${storm ? `<div class="dlg-note amber">${L('Storm cache — triple payout for crossing the static belt.', 'Sturm-Cache – dreifache Auszahlung für den Weg durch den Rauschgürtel.')}</div>` : ''}
       ${count >= 10 ? `<div class="dlg-note amber">${L('ALL TEN TAPES RECOVERED — something at Dead Air Tower is listening for them.', 'ALLE ZEHN BÄNDER GEBORGEN — etwas im Dead-Air-Turm hört ihnen zu.')}</div>` : ''}
       <div class="choices">${choiceBtn(0, count >= 10 ? L('ARCHIVE TAPE · ALL TEN', 'BAND ARCHIVIEREN · ALLE ZEHN') : L('ARCHIVE TAPE', 'BAND ARCHIVIEREN'), 'primary')}</div>
     </div></div>`);
@@ -2162,10 +2190,11 @@ function collectEchoAt(x, y) {
   if (overlay) return;
   const e = ECHOES.find(e => e.x === x && e.y === y);
   if (!e || S.echoes[e.id]) return;
-  S.echoes[e.id] = true; S.credits += 12;
+  const value = e.value || 12;
+  S.echoes[e.id] = true; S.credits += value;
   const count = echoCount(), idx = ECHOES.indexOf(e) + 1;
   Sound.echo(); triggerGlitch(160);
-  addLogL('ECHO', `Echo tape <strong>${pad2(idx)}/10</strong> archived — "${esc(txL(e.title, 'en'))}". <strong>+12c</strong>`, `Echo-Band <strong>${pad2(idx)}/10</strong> archiviert — „${esc(txL(e.title, 'de'))}“. <strong>+12c</strong>`);
+  addLogL('ECHO', `Echo tape <strong>${pad2(idx)}/10</strong> archived — "${esc(txL(e.title, 'en'))}". <strong>+${value}c</strong>`, `Echo-Band <strong>${pad2(idx)}/10</strong> archiviert — „${esc(txL(e.title, 'de'))}“. <strong>+${value}c</strong>`);
   if (count >= 10) addLogL('ECHO', 'All ten tapes recovered. Something at the tower is listening for them.', 'Alle zehn Bänder geborgen. Etwas am Turm hört ihnen zu.');
   saveDirty = true; renderMaps(); syncHud();
   evoEmit('echo', { id: e.id, count });
@@ -2412,13 +2441,13 @@ const HANDSHAKE_FLAVOR = {
 function openPulse(relay) {
   pulse = {
     relayId: relay.id, pos: .04, dir: 1, vel: relay.speed * .58, locks: 0, need: 2,
-    zoneStart: .35, zoneW: relay.width,
+    zoneStart: .35, zoneW: relay.width, perfectW: Math.max(.028, relay.width * .28), perfectLocks: 0,
   };
   const body = `<div class="pulse-kicker">${L('DEAD RELAY', 'TOTES RELAIS')} // ${esc(relayName(relay))}</div>
     <h2 class="pulse-h">${L('LOCK THE CARRIER WAVE', 'TRÄGERWELLE EINRASTEN')}</h2>
-    <p class="pulse-p">${esc(tx(HANDSHAKE_FLAVOR[relay.id]))} ${L('The wave drifts across the terminal. Hit <kbd>SPACE</kbd> or click <b>LOCK PULSE</b> while the bright cursor is inside the cyan band. Two clean locks wake the relay. A miss simply resets the counter.',
-      'Die Welle wandert über das Terminal. Drück <kbd>LEERTASTE</kbd> oder klick <b>PULS RASTEN</b>, solange der helle Cursor im cyanfarbenen Band steht. Zwei saubere Locks wecken das Relais. Ein Fehlversuch setzt den Zähler einfach zurück.')}</p>
-    <div class="pulse-track" id="pulse-track" role="img" aria-label="${L('Carrier wave tuning track', 'Trägerwellen-Raster')}"><div class="pulse-zone" id="pulse-zone"></div><div class="pulse-cursor" id="pulse-cursor"></div></div>
+    <p class="pulse-p">${esc(tx(HANDSHAKE_FLAVOR[relay.id]))} ${L('The wave drifts across the terminal. Hit <kbd>SPACE</kbd> or click <b>LOCK PULSE</b> while the bright cursor is inside the cyan band. Two clean locks wake the relay; land in the thin gold center for a <b>PERFECT</b> lock (+5c, +2 integrity). A miss resets the counter.',
+      'Die Welle wandert über das Terminal. Drück <kbd>LEERTASTE</kbd> oder klick <b>PULS RASTEN</b>, solange der helle Cursor im cyanfarbenen Band steht. Zwei saubere Locks wecken das Relais; im schmalen goldenen Zentrum gibt es einen <b>PERFECT</b>-Lock (+5c, +2 Integrität). Ein Fehlversuch setzt den Zähler zurück.')}</p>
+    <div class="pulse-track" id="pulse-track" role="img" aria-label="${L('Carrier wave tuning track', 'Trägerwellen-Raster')}"><div class="pulse-zone" id="pulse-zone"></div><div class="pulse-perfect" id="pulse-perfect"></div><div class="pulse-cursor" id="pulse-cursor"></div></div>
     <div class="pulse-meta"><span>LOCK <b id="pulse-lock-count">0/2</b></span><span class="p-msg" id="pulse-msg">${L('LISTENING FOR CARRIER…', 'SUCHE TRÄGERWELLE…')}</span></div>
     <div class="choices">
       <button type="button" class="choice-btn primary sel" id="pulse-lock" data-choice="0"><span class="num">01</span><span>${L('LOCK PULSE', 'PULS RASTEN')}</span><span class="arrow">▸</span></button>
@@ -2439,9 +2468,13 @@ function setPulseZone() {
 }
 function updatePulseDom(msg, msgCls) {
   if (!pulse) return;
-  const z = document.getElementById('pulse-zone'), c = document.getElementById('pulse-cursor');
+  const z = document.getElementById('pulse-zone'), c = document.getElementById('pulse-cursor'), pf = document.getElementById('pulse-perfect');
   const l = document.getElementById('pulse-lock-count'), m = document.getElementById('pulse-msg');
   if (z) { z.style.left = (pulse.zoneStart * 100).toFixed(2) + '%'; z.style.width = (pulse.zoneW * 100).toFixed(2) + '%'; }
+  if (pf) {
+    const pl = pulse.zoneStart + (pulse.zoneW - pulse.perfectW) / 2;
+    pf.style.left = (pl * 100).toFixed(2) + '%'; pf.style.width = (pulse.perfectW * 100).toFixed(2) + '%';
+  }
   if (c) c.style.left = (pulse.pos * 100).toFixed(2) + '%';
   if (l) l.textContent = pulse.locks + '/' + pulse.need;
   if (m && msg !== undefined) { m.textContent = msg; m.className = 'p-msg ' + (msgCls || ''); }
@@ -2457,22 +2490,37 @@ function updatePulse(dt) {
 function lockPulse() {
   if (!pulse || overlay?.type !== 'pulse') return;
   const inZone = pulse.pos >= pulse.zoneStart + .006 && pulse.pos <= pulse.zoneStart + pulse.zoneW - .006;
+  const center = pulse.zoneStart + pulse.zoneW / 2;
+  const perfect = inZone && Math.abs(pulse.pos - center) <= pulse.perfectW / 2;
   const track = document.getElementById('pulse-track');
   if (inZone) {
     pulse.locks++;
+    if (perfect) {
+      pulse.perfectLocks = (pulse.perfectLocks || 0) + 1;
+      S.credits += 5;
+      S.integrity = Math.min(S.maxIntegrity, S.integrity + 2);
+      saveDirty = true;
+      addLogL('GRID', 'Perfect carrier lock — <strong>+5c</strong> · <strong>+2 integrity</strong>.', 'Perfekter Träger-Lock — <strong>+5c</strong> · <strong>+2 Integrität</strong>.');
+      Sound.pulsePerfect();
+    }
     if (pulse.locks >= pulse.need) {
       const relay = RELAY[pulse.relayId];
-      Sound.pulseHit(2);
+      if (!perfect) Sound.pulseHit(2);
       pulse = null;
       closeOverlay();
       activateRelay(relay);
       return;
     }
-    Sound.pulseHit(1);
+    if (!perfect) Sound.pulseHit(1);
     pulse.vel = Math.min(1.35, pulse.vel * 1.24);
     setPulseZone();
-    updatePulseDom(L('FIRST LOCK · ONE MORE', 'ERSTER LOCK · NOCH EINER'), 'good');
-    if (track) { track.classList.add('hit'); setTimeout(() => track.classList.remove('hit'), 180); }
+    updatePulseDom(perfect ? L('PERFECT LOCK · +5c · ONE MORE', 'PERFEKTER LOCK · +5c · NOCH EINER') : L('FIRST LOCK · ONE MORE', 'ERSTER LOCK · NOCH EINER'), perfect ? 'perfect' : 'good');
+    if (track) {
+      track.classList.remove('hit', 'perfect'); void track.offsetWidth;
+      track.classList.add(perfect ? 'perfect' : 'hit');
+      setTimeout(() => track.classList.remove(perfect ? 'perfect' : 'hit'), perfect ? 280 : 180);
+    }
+    syncHud();
   } else {
     pulse.locks = 0;
     pulse.vel = Math.max(.34, pulse.vel * .93);
@@ -3435,9 +3483,10 @@ window.__HL = {
     if (!inb(x, y) || SOL[ID(x, y)]) return false;
     trails = []; S.player.x = x; S.player.y = y; setFacing(dir); afterStep(); renderWorld(); saveGame(); return true;
   },
-  debugSolvePulse() {
+  debugSolvePulse(kind = 'perfect') {
     if (!pulse || overlay?.type !== 'pulse') return false;
-    pulse.pos = pulse.zoneStart + pulse.zoneW * .5; lockPulse(); return true;
+    pulse.pos = kind === 'normal' ? pulse.zoneStart + pulse.zoneW * .15 : pulse.zoneStart + pulse.zoneW * .5;
+    lockPulse(); return true;
   },
   debugLockPulse() { lockPulse(); },
   debugActivateRelay(id) { const r = RELAY[id]; if (r) { if (overlay) closeOverlay(); activateRelay(r); return true; } return false; },

@@ -422,11 +422,21 @@ kbd{
   box-shadow:inset 0 0 24px rgba(99,230,240,.18);
 }
 .pulse-zone::before{content:'LOCK BAND'; position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); font-size:8px; font-weight:600; letter-spacing:.2em; color:rgba(140,246,255,.72); white-space:nowrap;}
+.pulse-perfect{
+  position:absolute; top:0; bottom:0; pointer-events:none;
+  background:linear-gradient(180deg, rgba(255,208,138,.12), rgba(255,208,138,.34), rgba(255,208,138,.12));
+  border-left:1px solid var(--amber); border-right:1px solid var(--amber);
+  box-shadow:inset 0 0 16px rgba(255,208,138,.22);
+}
+.pulse-perfect::after{content:'PERFECT'; position:absolute; left:50%; bottom:5px; transform:translateX(-50%); font-size:6px; font-weight:600; letter-spacing:.08em; color:#ffe8c4; text-shadow:0 0 6px rgba(255,208,138,.85); white-space:nowrap;}
 .pulse-cursor{position:absolute; top:-2px; bottom:-2px; width:4px; margin-left:-2px; background:var(--hot); box-shadow:0 0 14px rgba(255,240,214,.9), 0 0 28px rgba(255,77,136,.6);}
+.pulse-track.perfect{border-color:var(--amber);}
+.pulse-track.perfect .pulse-perfect{background:rgba(255,208,138,.55); border-color:var(--hot); box-shadow:0 0 22px rgba(255,208,138,.55), inset 0 0 18px rgba(255,255,255,.25);}
+.pulse-track.perfect .pulse-zone{border-color:var(--amber); background:rgba(255,208,138,.16);}
 .pulse-meta{display:flex; justify-content:space-between; align-items:center; gap:10px; font-size:9.5px; letter-spacing:.09em; color:var(--ink-mute); margin-bottom:16px;}
 .pulse-meta b{font-family:var(--crt); font-size:23px; font-weight:400; color:var(--amber); letter-spacing:.03em; margin-left:5px;}
 .pulse-meta .p-msg{color:var(--cyan); text-align:right;}
-.pulse-meta .p-msg.bad{color:var(--red);} .pulse-meta .p-msg.good{color:var(--mint);}
+.pulse-meta .p-msg.bad{color:var(--red);} .pulse-meta .p-msg.good{color:var(--mint);} .pulse-meta .p-msg.perfect{color:var(--amber); text-shadow:0 0 8px rgba(255,208,138,.55);}
 .pulse-track.miss{animation:shake .24s linear; border-color:var(--red);}
 .pulse-track.hit .pulse-zone{background:rgba(126,240,184,.28); border-color:var(--mint);}
 

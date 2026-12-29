@@ -40,7 +40,8 @@ Prefer German? Toggle `DE / EN` on the title screen or top bar, or open `?lang=d
 ## What makes it cool
 
 - **◈ A real city made of text.** Seven districts, eight warp jacks, five carrier relays, ten hidden echo tapes, three endings — plus secrets like a room with no door.
-- **☼ Relays you tune by hand.** Lock a drifting carrier wave twice inside the cyan band, and a key wakes part of the grid.
+- **☼ Relays you tune by hand.** Lock a drifting carrier wave twice inside the cyan band; hit the thin gold centre for a PERFECT lock (+5c, +2 integrity) and a key wakes part of the grid.
+- **✦ Risk, shortcuts and a hidden way in.** A triple-payout storm cache sits behind a Static Yard hazard belt — cut through, take the long safe lane, or find the cracked `▚` wall and blink through.
 - **✦ Locals, not quest logs.** Mama Volt, Juno Kade, Moss, K-0, Zero, six passing faces and MOTHS the cat. Mama has warm noodles that need delivering.
 - **V Rewrite the city.** Ask for a second moon, neon rain, or whatever you like. Versions accumulate (`_v1`, `_v2`, …), auto-resume your save, and can also trigger on milestones: first relay, all relays, noodle delivery, all ten tapes, and every ending.
 - **EN / DE.** Natural German for the whole interface, dialogue, logs and endings — switchable live and remembered.

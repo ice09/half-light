@@ -11,9 +11,10 @@ Everything you need to play, with only light spoilers.
 ## What's inside Vesper-9
 
 - **Seven ASCII districts.** Capsule Row, Night Bazaar, Helix Spire, Glass Gardens, The Underline, Drowned Docks and Static Yard — each with its own palette, tile art, landmarks and synth mood.
-- **Five carrier relays.** Jack a dead relay `◈`, lock its drifting carrier wave twice inside the cyan band, and pull its key. The keys are SPIN, LANTERN, CONSENT, ROOT and TIDE. All five wake Dead Air Tower.
+- **Five carrier relays.** Jack a dead relay `◈`, lock its drifting carrier wave twice inside the cyan band, and pull its key. Land in the thin gold centre for a PERFECT lock (+5c, +2 integrity). The keys are SPIN, LANTERN, CONSENT, ROOT and TIDE. All five wake Dead Air Tower.
 - **Two ways to teleport.** *Blink* phases up to 6 tiles in your facing direction, straight through walls and water. *Warp* travels between mapped jacks.
-- **Ten echo tapes.** Short recovered memories hidden around the city. Each pays 12c. Find all ten to unlock a third ending at the tower. One sits in a sealed vault with no door — blink in, blink out.
+- **Ten echo tapes.** Short recovered memories hidden around the city. Most pay 12c; a high-value storm cache in Static Yard pays 36c. Find all ten to unlock a third ending at the tower. One sits in a sealed vault with no door — blink in, blink out.
+- **Risk and shortcuts.** The storm cache sits behind a Static Yard hazard belt: cut straight through the static, take the long safe lane, or blink through the cracked `▚` wall into the cache.
 - **Locals.** Mama Volt (fixer), Juno Kade (ex-Helix), Moss (seed pirate), K-0 (dockmaster synth), Zero (arcade ghost), six passing faces and MOTHS the cat. Mama has a hot-delivery side job that pays 40c.
 - **A city that pushes back.** Red `!` fields in Static Yard drain Integrity. At zero you reboot at your last jack and lose 15c. Vending machines sell nano-stims and one permanent shell upgrade each.
 - **Three endings.** Open the feed, take Meridian's deal, or — with all ten tapes — play the whole archive through Dead Air Tower. After any ending, keep wandering or return to title.
@@ -43,6 +44,7 @@ Terminal commands: `help`, `scan`, `warp <jack>` (e.g. `warp arcade`), `status`,
 - **Start here:** wake the Spin City relay in Capsule Row, then find Mama Volt in the Night Bazaar.
 - **Relay misses are free.** If the wave cursor leaves the cyan band, the counter resets — no damage, no penalty.
 - **The tower needs all five keys.** Dead Air Tower is in Static Yard; the `!` hazards are only there.
+- **Storm cache:** the door is south of the cache in north-east Static Yard. Safe lanes run around the hazard belt; the amber `▚` crack in the west wall can be blinked through from the narrow alley.
 - **Echoes ping.** Press `R` near an echo signature to get its direction and distance.
 - **Keep wandering.** After an ending, choosing **Keep Wandering** closes the ending panel and lets the queued mutation run; returning to title cancels it.
 
@@ -58,6 +60,7 @@ Terminal commands: `help`, `scan`, `warp <jack>` (e.g. `warp arcade`), `status`,
 | `▣` | vending machine |
 | `✦` | echo tape |
 | `!` | static hazard (Static Yard) |
+| `▚` | cracked wall — blink through |
 | `≈` `♣` `─│═` | water, trees, and box-drawing roads, rails, piers and buildings |
 
 Lettering printed on a roof is just a sign, not a person. Roof diamonds and window dots are decoration inside solid buildings.

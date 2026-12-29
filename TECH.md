@@ -118,6 +118,7 @@ test/               Playwright checks
 - **World:** generated deterministically from a seed — 220×112 tiles, only the viewport is streamed into the DOM.
 - **Storage:** saves live in `localStorage` under `halflight.save.v1`; language under `halflight.lang`; sound mute under `hl.muted`; auto-evolution toggle under `hl.evoAuto`.
 - **Audio:** tiny WebAudio synth — low city drone, sparse pentatonic sequencer, terminal blips. `SND` toggles mute.
+- **World touches:** Static Yard's north-east storm cache is a walled nook with a gold-value echo, a three-row `!` hazard belt in front, safe lanes west/east, and a cracked `▚` west wall for a blink shortcut; the relay handshake has a centered gold PERFECT band (+5c, +2 integrity per perfect lock).
 - **Rendering:** every grid symbol is covered by an embedded font at exactly **0.6em** advance: IBM Plex Mono for Latin/German text and punctuation, HL Symbols (DejaVu Sans Mono subset) normalized to 0.6em for arrows, box-drawing, blocks and geometric symbols. Every `.grid-row` is a fixed-height box, so columns never drift on machines without DejaVu.
 - **Logo assets:** [`docs/logo.svg`](docs/logo.svg) is the banner lockup; [`docs/mark.svg`](docs/mark.svg) is the standalone diamond mark. Both are editable SVG with no external assets. Local badges live at `docs/badge-*.svg`.
 
@@ -140,12 +141,12 @@ node test/glyphs.mjs       # every world glyph advances exactly 0.6em (incl. Ger
 node test/layout.mjs       # 15 viewports × fresh/mid-game states: no grid, bar, sidebar or title overflow
 node test/worldcheck.mjs   # BFS: every POI reachable, vault echo blink-only, hazards present
 node test/gameplay.mjs     # full run: movement, blink, warp, relays, dialogue, ending, save/resume
-node test/extra.mjs        # hazard/blackout, pulse input, all 10 tapes, third ending, sound
+node test/extra.mjs        # hazard/blackout, perfect/normal pulse locks, storm cache + blink shortcut, all 10 tapes, third ending, sound
 node test/mobile.mjs       # 390×844 touch input checks
 node test/evolution.mjs    # EN/DE switch, mock daemon, _v1 redirect/auto-resume, auto milestone -> _v2
 ```
 
-World check: **19,318** walkable tiles reachable from the start; all 5 relays, 11 NPCs, 7 vending machines, the tower console, all 8 jacks and 9 of 10 echoes are reachable on foot; echo `e10` in the vault is reachable only by blinking. `evolution.mjs` runs the daemon in a temporary copy with `EVOLVE_MOCK=1`, so it leaves the repo clean and doesn't touch any existing versions.
+World check: **19,301** walkable tiles reachable from the start; all 5 relays, 11 NPCs, 7 vending machines, the tower console, all 8 jacks and 9 of 10 echoes are reachable on foot; echo `e10` in the vault is reachable only by blinking. `evolution.mjs` runs the daemon in a temporary copy with `EVOLVE_MOCK=1`, so it leaves the repo clean and doesn't touch any existing versions.
 
 ## Credits
 
