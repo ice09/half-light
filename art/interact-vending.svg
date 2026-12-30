@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 132" role="img" aria-label="Vending link: glowing Cool Blue machine in a misty capsule alley">
+  <defs>
+    <linearGradient id="hl-interact-vending-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#061c1d"/><stop offset="1" stop-color="#040a0c"/></linearGradient>
+    <radialGradient id="hl-interact-vending-glow" cx="50%" cy="80%" r="72%"><stop offset="0" stop-color="#7ef0b8" stop-opacity="0.22"/><stop offset="1" stop-color="#7ef0b8" stop-opacity="0"/></radialGradient>
+    <pattern id="hl-interact-vending-grid" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M12 0H0V12" fill="none" stroke="#1b2440" stroke-width=".55"/></pattern>
+    <pattern id="hl-interact-vending-scan" width="3" height="3" patternUnits="userSpaceOnUse"><rect width="3" height="1" fill="#000" opacity=".24"/></pattern>
+    
+  </defs>
+  <rect width="240" height="132" fill="url(#hl-interact-vending-sky)"/>
+  <rect width="240" height="132" fill="url(#hl-interact-vending-glow)"/>
+  <rect width="240" height="132" fill="url(#hl-interact-vending-grid)" opacity=".38"/>
+
+<circle cx="138.8" cy="13.7" r="1.08" fill="#63e6f0" opacity="0.44"/><circle cx="157.9" cy="14.7" r="0.56" fill="#63e6f0" opacity="0.44"/><circle cx="185.7" cy="20.5" r="0.71" fill="#63e6f0" opacity="0.33"/><circle cx="24.6" cy="42.5" r="0.66" fill="#63e6f0" opacity="0.56"/><circle cx="59.4" cy="43.6" r="0.7" fill="#7ef0b8" opacity="0.42"/><circle cx="74.6" cy="9.5" r="0.98" fill="#ff8fb3" opacity="0.38"/><circle cx="203.3" cy="17.4" r="0.95" fill="#7ef0b8" opacity="0.42"/><circle cx="97.9" cy="37.4" r="0.4" fill="#63e6f0" opacity="0.34"/><circle cx="26.0" cy="43.8" r="0.66" fill="#63e6f0" opacity="0.25"/><circle cx="134.9" cy="11.7" r="0.42" fill="#7ef0b8" opacity="0.36"/><circle cx="181.2" cy="24.2" r="1.09" fill="#63e6f0" opacity="0.61"/><circle cx="136.0" cy="12.3" r="0.99" fill="#ff8fb3" opacity="0.37"/><circle cx="205.8" cy="38.6" r="0.88" fill="#7ef0b8" opacity="0.63"/><circle cx="19.3" cy="32.8" r="0.77" fill="#ff8fb3" opacity="0.6"/><circle cx="198.5" cy="9.9" r="0.89" fill="#ff8fb3" opacity="0.57"/><circle cx="187.8" cy="11.0" r="0.53" fill="#7ef0b8" opacity="0.55"/>
+<g fill="#07141a"><rect x="0" y="65" width="9" height="41"/><rect x="10" y="69" width="9" height="37"/><rect x="19" y="77" width="13" height="29"/><rect x="34" y="63" width="7" height="43"/><rect x="41" y="72" width="13" height="34"/><rect x="54" y="82" width="15" height="24"/><rect x="69" y="64" width="7" height="42"/><rect x="76" y="70" width="14" height="36"/><rect x="90" y="70" width="15" height="36"/><rect x="105" y="67" width="14" height="39"/><rect x="121" y="65" width="14" height="41"/><rect x="135" y="67" width="10" height="39"/><rect x="145" y="74" width="12" height="32"/><rect x="157" y="73" width="15" height="33"/><rect x="174" y="82" width="13" height="24"/><rect x="187" y="80" width="12" height="26"/><rect x="199" y="66" width="10" height="40"/><rect x="210" y="82" width="13" height="24"/><rect x="225" y="60" width="11" height="46"/><rect x="237" y="66" width="3" height="40"/></g><g fill="#7ef0b8" opacity="0.4"><rect x="21" y="87" width="2" height="2" opacity="0.33"/><rect x="43" y="76" width="2" height="2" opacity="0.59"/><rect x="43" y="82" width="2" height="2" opacity="0.64"/><rect x="43" y="94" width="2" height="2" opacity="0.41"/><rect x="47" y="82" width="2" height="2" opacity="0.75"/><rect x="47" y="88" width="2" height="2" opacity="0.43"/><rect x="64" y="86" width="2" height="2" opacity="0.37"/><rect x="82" y="74" width="2" height="2" opacity="0.42"/><rect x="92" y="86" width="2" height="2" opacity="0.33"/><rect x="92" y="92" width="2" height="2" opacity="0.35"/><rect x="100" y="80" width="2" height="2" opacity="0.71"/><rect x="100" y="98" width="2" height="2" opacity="0.74"/><rect x="111" y="95" width="2" height="2" opacity="0.9"/><rect x="123" y="81" width="2" height="2" opacity="0.61"/><rect x="137" y="71" width="2" height="2" opacity="0.7"/><rect x="141" y="83" width="2" height="2" opacity="0.78"/><rect x="163" y="89" width="2" height="2" opacity="0.68"/><rect x="180" y="86" width="2" height="2" opacity="0.32"/><rect x="189" y="90" width="2" height="2" opacity="0.85"/><rect x="193" y="90" width="2" height="2" opacity="0.38"/><rect x="212" y="86" width="2" height="2" opacity="0.38"/><rect x="212" y="98" width="2" height="2" opacity="0.61"/><rect x="227" y="76" width="2" height="2" opacity="0.72"/><rect x="231" y="76" width="2" height="2" opacity="0.38"/></g>
+<g fill="#7ef0b8" opacity=".06"><rect width="240" height="132"/></g>
+<g stroke="#63e6f0" stroke-width=".8" opacity=".25"><line x1="231.1" y1="55.1" x2="227.5" y2="63.1" stroke="#63e6f0" stroke-width=".8" opacity="0.35"/><line x1="53.9" y1="12.7" x2="50.5" y2="20.3" stroke="#63e6f0" stroke-width=".8" opacity="0.22"/><line x1="92.7" y1="103.6" x2="88.9" y2="112.1" stroke="#63e6f0" stroke-width=".8" opacity="0.22"/><line x1="23.1" y1="28.9" x2="19.3" y2="37.3" stroke="#63e6f0" stroke-width=".8" opacity="0.2"/><line x1="56.2" y1="16.0" x2="53.5" y2="21.9" stroke="#63e6f0" stroke-width=".8" opacity="0.3"/><line x1="46.6" y1="49.9" x2="43.0" y2="57.9" stroke="#63e6f0" stroke-width=".8" opacity="0.34"/><line x1="100.3" y1="92.0" x2="96.9" y2="99.5" stroke="#63e6f0" stroke-width=".8" opacity="0.37"/><line x1="61.7" y1="45.3" x2="58.3" y2="52.8" stroke="#63e6f0" stroke-width=".8" opacity="0.39"/><line x1="147.5" y1="57.2" x2="144.7" y2="63.5" stroke="#63e6f0" stroke-width=".8" opacity="0.26"/><line x1="54.1" y1="114.5" x2="50.2" y2="123.1" stroke="#63e6f0" stroke-width=".8" opacity="0.38"/><line x1="126.6" y1="83.3" x2="123.7" y2="89.8" stroke="#63e6f0" stroke-width=".8" opacity="0.3"/><line x1="37.8" y1="51.1" x2="35.0" y2="57.4" stroke="#63e6f0" stroke-width=".8" opacity="0.22"/><line x1="217.3" y1="14.8" x2="213.6" y2="23.1" stroke="#63e6f0" stroke-width=".8" opacity="0.34"/><line x1="24.9" y1="58.3" x2="20.8" y2="67.3" stroke="#63e6f0" stroke-width=".8" opacity="0.4"/></g>
+<!-- vending machine hero -->
+<g>
+  <rect x="66" y="8" width="108" height="116" rx="8" fill="#0a1520" stroke="#7ef0b8" stroke-width="2"/>
+  <rect x="72" y="14" width="96" height="104" rx="5" fill="#071019" stroke="#204d47" stroke-width="1"/>
+  <rect x="80" y="22" width="62" height="54" fill="#040b12" stroke="#3b766f" stroke-width="1.1"/>
+  <!-- shelf rows of glowing cans -->
+  <g>
+    <rect x="86" y="27" width="11" height="17" rx="2" fill="#ff6b99"/><rect x="102" y="27" width="11" height="17" rx="2" fill="#63e6f0"/><rect x="118" y="27" width="11" height="17" rx="2" fill="#ffd08a"/>
+    <rect x="86" y="49" width="11" height="17" rx="2" fill="#ffe066"/><rect x="102" y="49" width="11" height="17" rx="2" fill="#7ef0b8"/><rect x="118" y="49" width="11" height="17" rx="2" fill="#b79dff"/>
+    <g fill="#fff1d6" opacity=".65"><rect x="88" y="29" width="2" height="7"/><rect x="104" y="29" width="2" height="7"/><rect x="120" y="29" width="2" height="7"/><rect x="88" y="51" width="2" height="7"/><rect x="104" y="51" width="2" height="7"/><rect x="120" y="51" width="2" height="7"/></g>
+    <rect x="84" y="44" width="54" height="1.5" fill="#2d5b55"/><rect x="84" y="66" width="54" height="1.5" fill="#2d5b55"/>
+  </g>
+  <!-- keypad & coin slot -->
+  <rect x="150" y="22" width="14" height="24" rx="2" fill="#0e1e2c" stroke="#ffd08a" stroke-width="1"/>
+  <g fill="#ffd08a"><rect x="153" y="26" width="8" height="2"/><rect x="153" y="31" width="8" height="2"/><rect x="153" y="36" width="8" height="2"/><rect x="153" y="41" width="8" height="2"/></g>
+  <rect x="150" y="52" width="14" height="24" rx="2" fill="#08141d" stroke="#63e6f0" stroke-width="1"/><circle cx="157" cy="58" r="2.4" fill="#63e6f0"/><rect x="152" y="64" width="10" height="2" fill="#ff4d88"/><rect x="152" y="69" width="10" height="2" fill="#ffd08a" opacity=".7"/>
+  <!-- dispenser -->
+  <rect x="80" y="86" width="76" height="12" rx="2" fill="#03080e" stroke="#2d5b55" stroke-width="1"/><rect x="92" y="89" width="22" height="6" rx="2" fill="#ffd08a" opacity=".85"/>
+  <rect x="150" y="84" width="14" height="16" rx="2" fill="#0b1722" stroke="#63e6f0" stroke-width="1"/><path d="M153 90 H161 M153 94 H159" stroke="#63e6f0" stroke-width="1.4"/>
+  <!-- glow under machine -->
+  <ellipse cx="120" cy="128" rx="60" ry="5" fill="#7ef0b8" opacity=".22"/>
+  <g fill="#7ef0b8" opacity=".14"><circle cx="48" cy="34" r="18"/><circle cx="194" cy="94" r="22"/></g>
+  <g fill="none" stroke="#63e6f0" stroke-width="1.2" opacity=".55"><path d="M28 112 q8 -14 16 0 q8 -22 16 0"/><path d="M184 28 q8 -12 16 0 q8 -18 16 0" stroke="#ff6b99"/></g>
+  <g fill="#ffd08a"><circle cx="44" cy="56" r="1.4"/><circle cx="198" cy="52" r="1.4"/><circle cx="212" cy="76" r="1"/></g>
+</g>
+<text x="106" y="20" text-anchor="middle" font-family="ui-monospace,monospace" font-size="5.2" letter-spacing="1.2" fill="#7ef0b8">COOL·BLUE 07</text>
+<g font-family="ui-monospace,monospace" font-size="6.2" letter-spacing=".9" fill="#d9d3c4" opacity=".62"><text x="12" y="13">// VENDING_LINK // 24H</text><text x="228" y="13" text-anchor="end">NANO-STIM</text></g>
+
+  <rect width="240" height="132" fill="url(#hl-interact-vending-scan)"/>
+  <path d="M6 14 V6 H14 M226 6 H234 V14 M234 118 V126 H226" fill="none" stroke="#ffe9c4" stroke-width=".8" opacity=".35"/>
+</svg>

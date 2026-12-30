@@ -10,7 +10,8 @@ Everything you need to play, with only light spoilers.
 
 ## What's inside Vesper-9
 
-- **Seven ASCII districts.** Capsule Row, Night Bazaar, Helix Spire, Glass Gardens, The Underline, Drowned Docks and Static Yard — each with its own palette, tile art, landmarks and synth mood.
+- **Eight ASCII districts.** Capsule Row, Night Bazaar, Helix Spire, Glass Gardens, The Underline, Drowned Docks, Static Yard and the gated **Rosen House** (Sector 07) — each with its own palette, tile art, landmarks and synth mood.
+- **Rosen House quests.** Get a referral from Juno Kade in Helix Spire after waking a carrier relay, then open the gate east of Pier 9 in Drowned Docks. Inside: Eldon Rosen at reception; Rachael Rosen runs a Voigt-Kampff test; Luba Luft rehearses an aria; John Isidore’s kipple job unlatches Pris Stratton’s hidden back room. Finishing each thread pays credits and adds to your empathy record.
 - **Five carrier relays.** Jack a dead relay `◈`, lock its drifting carrier wave twice inside the cyan band, and pull its key. Land in the thin gold centre for a PERFECT lock (+5c, +2 integrity). The keys are SPIN, LANTERN, CONSENT, ROOT and TIDE. All five wake Dead Air Tower.
 - **Two ways to teleport.** *Blink* phases up to 6 tiles in your facing direction, straight through walls and water. *Warp* travels between mapped jacks.
 - **Ten echo tapes.** Short recovered memories hidden around the city. Most pay 12c; a high-value storm cache in Static Yard pays 36c. Find all ten to unlock a third ending at the tower. One sits in a sealed vault with no door — blink in, blink out.
@@ -18,6 +19,9 @@ Everything you need to play, with only light spoilers.
 - **Locals.** Mama Volt (fixer), Juno Kade (ex-Helix), Moss (seed pirate), K-0 (dockmaster synth), Zero (arcade ghost), six passing faces and MOTHS the cat. Mama has a hot-delivery side job that pays 40c.
 - **A city that pushes back.** Red `!` fields in Static Yard drain Integrity. At zero you reboot at your last jack and lose 15c. Vending machines sell nano-stims and one permanent shell upgrade each.
 - **Three endings.** Open the feed, take Meridian's deal, or — with all ten tapes — play the whole archive through Dead Air Tower. After any ending, keep wandering or return to title.
+- **Version browser & random auto-evolve.** `V` (or the `EVO` chip) lists every version of the city with its summary, trigger and timestamp, and can open any existing build with your saved run. The rewrite request is one click away. Auto-evolve is not tied to deterministic milestones: a relay, echo, conversation, district entry, side job or ending may randomly roll for a question from the city, and only your answer triggers a rewrite. Toggle, cooldowns and pending questions live in `localStorage`.
+- **Debug wipe / new run.** `N` (title or play) or the terminal commands `new` / `wipe` clears all `localStorage` data — save, language, sound, auto-evolve state — and starts a clean run. `window.__HL.debugNewRun()` and `.clearAllLocalData()` are available for scripts.
+- **Signal feed.** A large panel in the upper-right corner of the world view with the status statistics below it (small corner card on smaller screens) shows an atmospheric SVG scene for the sector you enter or the thing you interact with and keeps it until the next scene replaces it; before any scene it shows current sector, coordinates and static level. It works in English and German.
 - **English / Deutsch.** Switch live; all dialogue, logs, objectives, manual and endings follow.
 
 ## Controls
@@ -32,12 +36,13 @@ Everything you need to play, with only light spoilers.
 | `R` | **Pulse scan** — maps jacks within 18m and pings the nearest echo tape |
 | `M` | **City schematic** |
 | `H` / `?` | **Field manual** |
-| `V` | **EVO** — request a self-modification (in play mode) |
+| `V` | **Versions** — browse existing builds, open one, or request a rewrite |
+| `N` | **Wipe + new run** — clears all local data and starts fresh |
 | `/` | **Terminal** — `Esc` releases focus, `↑↓` recalls command history |
 
-Touch screens get a D-pad and `BLINK / JACK / WARP / SCAN` buttons. Progress saves automatically in `localStorage` under `halflight.save.v1`; the title screen offers Resume, New Run and Field Manual.
+Touch screens get a D-pad and `BLINK / JACK / WARP / SCAN` buttons. Progress saves automatically in `localStorage` under `halflight.save.v1`; language (`halflight.lang`), sound (`hl.muted`), auto-evolve toggle (`hl.evoAuto`) and auto-evolve state (`halflight.autoevo.v1`) also live there. The title screen offers Resume, Jack In, Wipe + New Run on `N`, and Field Manual.
 
-Terminal commands: `help`, `scan`, `warp <jack>` (e.g. `warp arcade`), `status`, `echoes`, `map`, `manual`, `evolve [wish]`, `whoami`, `about`, `clear`. German aliases such as `hilfe`, `karte`, `handbuch` and `puls` work too.
+Terminal commands: `help`, `scan`, `warp <jack>` (e.g. `warp arcade`), `status`, `echoes`, `map`, `manual`, `versions`, `evolve [wish]`, `new` / `wipe`, `whoami`, `about`, `clear`. German aliases such as `hilfe`, `karte`, `handbuch`, `puls` and `neu` work too.
 
 ## Good to know
 
@@ -46,7 +51,8 @@ Terminal commands: `help`, `scan`, `warp <jack>` (e.g. `warp arcade`), `status`,
 - **The tower needs all five keys.** Dead Air Tower is in Static Yard; the `!` hazards are only there.
 - **Storm cache:** the door is south of the cache in north-east Static Yard. Safe lanes run around the hazard belt; the amber `▚` crack in the west wall can be blinked through from the narrow alley.
 - **Echoes ping.** Press `R` near an echo signature to get its direction and distance.
-- **Keep wandering.** After an ending, choosing **Keep Wandering** closes the ending panel and lets the queued mutation run; returning to title cancels it.
+- **Keep wandering.** After an ending, choosing **Keep Wandering** closes the ending panel so any pending random auto-evolution question can appear; returning to title cancels pending timers.
+- **Rosen House gate.** It cannot be walked or blinked past. Wake at least one carrier relay, ask Juno Kade in Helix Spire about the Rosen House, then interact with the `▤` gate at Drowned Docks (grid 184,61). The inner back-room door needs Isidore’s kipple job first.
 
 ## Glyph key
 

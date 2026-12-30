@@ -33,29 +33,33 @@ node server.mjs                 # http://127.0.0.1:8787
 EVOLVE_MOCK=1 node server.mjs   # deterministic demo mutations, no model call
 ```
 
-Open **http://127.0.0.1:8787**, then press **`V`** (or click **EVO**, or type `evolve [wish]`). The daemon needs the `opencode` CLI on your `PATH`; sign in with `opencode auth login` or pass `OPENCODE_API_KEY=... node server.mjs`. Model defaults to `opencode-go/deepseek-v4.1-flash`.
+Open **http://127.0.0.1:8787**, then press **`V`** (or click **EVO**) to browse every version of the city with its summary, date and trigger; from there start a rewrite, or type `evolve [wish]` directly. The daemon needs the `opencode` CLI on your `PATH`; sign in with `opencode auth login` or pass `OPENCODE_API_KEY=... node server.mjs`. Model defaults to `opencode-go/deepseek-v4.1-flash`.
 
 Prefer German? Toggle `DE / EN` on the title screen or top bar, or open `?lang=de`.
 
 ## What makes it cool
 
-- **◈ A real city made of text.** Seven districts, eight warp jacks, five carrier relays, ten hidden echo tapes, three endings — plus secrets like a room with no door.
+- **◈ A real city made of text.** Eight districts, eight warp jacks, five carrier relays, ten hidden echo tapes, three endings — plus secrets like a room with no door and a gated Blade Runner quarter.
 - **☼ Relays you tune by hand.** Lock a drifting carrier wave twice inside the cyan band; hit the thin gold centre for a PERFECT lock (+5c, +2 integrity) and a key wakes part of the grid.
 - **✦ Risk, shortcuts and a hidden way in.** A triple-payout storm cache sits behind a Static Yard hazard belt — cut through, take the long safe lane, or find the cracked `▚` wall and blink through.
 - **✦ Locals, not quest logs.** Mama Volt, Juno Kade, Moss, K-0, Zero, six passing faces and MOTHS the cat. Mama has warm noodles that need delivering.
-- **V Rewrite the city.** Ask for a second moon, neon rain, or whatever you like. Versions accumulate (`_v1`, `_v2`, …), auto-resume your save, and can also trigger on milestones: first relay, all relays, noodle delivery, all ten tapes, and every ending.
+- **V Versions & rewrite.** Browse every version with its summary, trigger and date, open any older build with your save, or ask for a second moon, neon rain, or whatever you like. Versions accumulate (`_v1`, `_v2`, …) and auto-resume your progress.
+- **Random, player-bound auto-evolve.** No guaranteed milestone scripts: relays, echoes, conversations, districts, side jobs and endings roll for a chance to make the city ask you a question. Only your answer decides whether it rewrites itself; toggle, cooldowns and pending questions persist in `localStorage`.
+- **N = clean slate.** Press `N` anywhere (or run `new` / `wipe` in the terminal) to wipe all local data and start a fresh run — handy for testing.
 - **EN / DE.** Natural German for the whole interface, dialogue, logs and endings — switchable live and remembered.
+- **◈ Rosen House (Sector 07).** A gated block in Drowned Docks, east of Pier 9. Ask Juno Kade in Helix Spire for a referral after waking a relay, then enter a Voigt-Kampff room, an opera room, a kipple room and a hidden back room with five residents straight out of *Do Androids Dream of Electric Sheep?* — each with their own mini-quest.
+- **A signal feed with a pulse.** On wide screens the game shifts left: a large SVG scene panel sits in the upper-right corner with the key statistics tucked directly beneath it; it lights up whenever you enter a sector or interact with something — relay, local, vending machine, tower, echo tape — and stays on your current scene until the next one replaces it. With no scene yet it shows a live sector readout.
 - **No install, no build, no network.** One HTML file for play; one small Node file for mutations. Works on desktop and touch screens.
 
 ## Controls
 
-`WASD` / arrows run · `Shift` sprint · `E` / `Space` jack in · `Q` blink · `T` warp · `R` scan · `M` map · `H` manual · `V` EVO · `/` terminal
+`WASD` / arrows run · `Shift` sprint · `E` / `Space` jack in · `Q` blink · `T` warp · `R` scan · `M` map · `H` manual · `V` versions · `N` wipe + new run · `/` terminal
 
 ## Screenshots
 
 | | |
 | :-: | :-: |
-| [![Title screen](docs/title.png)](docs/title.png) **Title screen** | [![Mutation result](docs/evolution.png)](docs/evolution.png) **Press V · `_v1` rewritten and resumed** |
+| [![Title screen](docs/title.png)](docs/title.png) **Title screen** | [![Mutation result](docs/evolution.png)](docs/evolution.png) **Rewrite request · `_v1` rewritten and resumed** |
 | [![German UI](docs/gameplay-de.png)](docs/gameplay-de.png) **Live German switch** | [![True ending](docs/ending.png)](docs/ending.png) **The all-ten-tapes ending** |
 
 More captures: [city map](docs/map.png) · [relay handshake](docs/pulse.png) · [mutation request](docs/evo-request.png) · [mobile](docs/mobile.png) — all in [`docs/`](docs/).

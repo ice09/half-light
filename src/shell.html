@@ -33,7 +33,7 @@
     </div>
   </header>
 
-  <div class="statusbar" aria-label="Status">
+  <div class="statusbar" id="statusbar" aria-label="Status">
     <span class="stat"><i data-en="SECTOR" data-de="SEKTOR">SECTOR</i><b id="stat-sector">03 · CAPSULE ROW</b></span>
     <span class="stat hide-md"><i data-en="GRID" data-de="NETZ">GRID</i><b id="stat-xy">015,090</b></span>
     <span class="stat"><i data-en="INTEGRITY" data-de="INTEGRITÄT">INTEGRITY</i><b id="stat-integrity" class="pips amber">██████████</b></span>
@@ -66,6 +66,28 @@
         </div>
 
         <div class="vp-toast" id="vp-toast" role="status"></div>
+
+        <div class="art-dock" id="art-dock">
+        <div class="signal-card" id="signal-card" data-mode="idle" aria-label="Signal feed">
+          <div class="sc-head">
+            <span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="sc-label" id="sc-label">SIGNAL FEED</span>
+            <span class="sc-badge" id="sc-badge">IDLE</span>
+          </div>
+          <div class="sc-stage">
+            <div class="sc-art" id="sc-art" role="img" aria-label="" hidden></div>
+            <div class="sc-idle" id="sc-idle">
+              <div class="sc-idx" id="sc-idx">SECTOR 03</div>
+              <div class="sc-name" id="sc-name">CAPSULE ROW</div>
+              <div class="sc-desc" id="sc-desc">home, supposedly</div>
+              <div class="sc-meta"><span id="sc-xy">X 015 · Y 090</span><span id="sc-static">34% STATIC</span></div>
+            </div>
+          </div>
+          <div class="sc-foot"><span id="sc-foot">AWAITING SIGNAL</span><span class="sc-code" id="sc-code">S:03</span></div>
+          <span class="sr-only" id="sc-live" aria-live="polite"></span>
+        </div>
+        <div class="status-dock" id="status-dock"></div>
+        </div>
 
         <button class="vp-prompt" id="vp-prompt" type="button" hidden>
           <kbd>E</kbd><span id="vp-prompt-text">JACK RELAY</span>
@@ -168,7 +190,7 @@
       <p class="title-blurb" data-html-en='The lights went out three nights ago. The relays stopped humming, the neons started lying, and nobody in <span class="nw">Vesper-9</span> remembers who pulled the plug. <span class="hl">Tonight, you&#39;re the glitch.</span>' data-html-de='Vor drei Nächten ist das Licht ausgegangen. Die Relais verstummten, die Neons logen, und niemand in <span class="nw">Vesper-9</span> weiß noch, wer den Stecker gezogen hat. <span class="hl">Heute Nacht bist du der Fehler im System.</span>'>The lights went out three nights ago. The relays stopped humming, the neons started lying, and nobody in <span class="nw">Vesper-9</span> remembers who pulled the plug. <span class="hl">Tonight, you're the glitch.</span></p>
 
       <div class="title-facts">
-        <div><b>07</b><span data-en="DISTRICTS" data-de="BEZIRKE">DISTRICTS</span></div>
+        <div><b>08</b><span data-en="DISTRICTS" data-de="BEZIRKE">DISTRICTS</span></div>
         <div><b>24K</b><span data-en="TILES OF CITY" data-de="KACHELN STADT">TILES OF CITY</span></div>
         <div><b>08</b><span data-en="WARP JACKS" data-de="WARP-JACKS">WARP JACKS</span></div>
         <div><b>10</b><span data-en="ECHO TAPES" data-de="ECHO-BÄNDER">ECHO TAPES</span></div>

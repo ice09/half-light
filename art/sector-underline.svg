@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 132" role="img" aria-label="The Underline: neon arcade tunnel with signage and perspective">
+  <defs>
+    <linearGradient id="hl-sector-underline-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#170d2e"/><stop offset="1" stop-color="#060512"/></linearGradient>
+    <radialGradient id="hl-sector-underline-glow" cx="50%" cy="80%" r="72%"><stop offset="0" stop-color="#b79dff" stop-opacity="0.2"/><stop offset="1" stop-color="#b79dff" stop-opacity="0"/></radialGradient>
+    <pattern id="hl-sector-underline-grid" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M12 0H0V12" fill="none" stroke="#1b2440" stroke-width=".55"/></pattern>
+    <pattern id="hl-sector-underline-scan" width="3" height="3" patternUnits="userSpaceOnUse"><rect width="3" height="1" fill="#000" opacity=".24"/></pattern>
+    
+  </defs>
+  <rect width="240" height="132" fill="url(#hl-sector-underline-sky)"/>
+  <rect width="240" height="132" fill="url(#hl-sector-underline-glow)"/>
+  <rect width="240" height="132" fill="url(#hl-sector-underline-grid)" opacity=".38"/>
+
+<radialGradient id="hl-sector-underline-vp" cx="50%" cy="52%" r="45%"><stop offset="0" stop-color="#ff4d88" stop-opacity=".55"/><stop offset="1" stop-color="#ff4d88" stop-opacity="0"/></radialGradient>
+<rect width="240" height="132" fill="url(#hl-sector-underline-vp)"/>
+<circle cx="60.5" cy="33.1" r="0.51" fill="#ffb3d1" opacity="0.53"/><circle cx="63.4" cy="52.8" r="0.78" fill="#63e6f0" opacity="0.49"/><circle cx="131.2" cy="40.0" r="0.81" fill="#63e6f0" opacity="0.35"/><circle cx="68.4" cy="43.7" r="0.41" fill="#ffb3d1" opacity="0.21"/><circle cx="63.9" cy="31.8" r="0.97" fill="#ffb3d1" opacity="0.34"/><circle cx="73.5" cy="30.2" r="0.96" fill="#b79dff" opacity="0.28"/><circle cx="180.4" cy="29.7" r="0.99" fill="#63e6f0" opacity="0.21"/><circle cx="18.1" cy="11.7" r="0.95" fill="#b79dff" opacity="0.53"/><circle cx="141.4" cy="15.4" r="1.09" fill="#63e6f0" opacity="0.57"/><circle cx="162.5" cy="56.3" r="1.04" fill="#63e6f0" opacity="0.24"/><circle cx="213.8" cy="35.7" r="0.53" fill="#63e6f0" opacity="0.6"/><circle cx="118.9" cy="34.0" r="0.71" fill="#ffb3d1" opacity="0.59"/><circle cx="196.5" cy="48.4" r="1.1" fill="#b79dff" opacity="0.46"/><circle cx="129.1" cy="34.3" r="0.97" fill="#b79dff" opacity="0.53"/><circle cx="198.7" cy="7.5" r="0.69" fill="#ffb3d1" opacity="0.55"/><circle cx="204.2" cy="28.1" r="1.03" fill="#63e6f0" opacity="0.29"/>
+<!-- perspective corridor -->
+<g fill="none" stroke-linejoin="round">
+  <polygon points="0,0 240,0 240,132 0,132" fill="#080818" opacity=".7"/>
+  <path d="M0 18 L120 44 L240 18" stroke="#ff4d88" stroke-width="2.4" opacity=".9"/>
+  <path d="M0 114 L120 88 L240 114" stroke="#63e6f0" stroke-width="2" opacity=".8"/>
+  <path d="M60 0 L96 44 M180 0 L144 44 M60 132 L96 88 M180 132 L144 88" stroke="#b79dff" stroke-width="1.2" opacity=".7"/>
+  <path d="M44 10 L96 44 M196 10 L144 44 M44 122 L96 88 M196 122 L144 88" stroke="#ff9b62" stroke-width="1.2" opacity=".6"/>
+  <rect x="96" y="44" width="48" height="44" fill="#160a25" stroke="#ff4d88" stroke-width="1.5"/>
+  <rect x="60" y="58" width="24" height="30" fill="#0c0a20" stroke="#b79dff" stroke-width="1"/>
+  <rect x="156" y="58" width="24" height="30" fill="#0c0a20" stroke="#63e6f0" stroke-width="1"/>
+  <path d="M0 62 H60 M0 86 H60 M180 62 H240 M180 86 H240" stroke="#3a2d66" stroke-width="1.1"/>
+  <path d="M0 30 H44 M196 30 H240" stroke="#ffd08a" stroke-width="2" opacity=".55"/>
+</g>
+<!-- neon signs -->
+<g font-family="ui-monospace,monospace" font-weight="700" opacity=".95">
+  <text x="112" y="59" font-size="8" fill="#ffe066">LINE·0</text>
+  <text x="108" y="73" font-size="7" fill="#63e6f0">ARCADE</text>
+  <text x="108" y="84" font-size="6" fill="#ff6b99">OPEN 24H</text>
+  <text x="68" y="72" font-size="7" fill="#ff6b99">RAMEN</text>
+  <text x="164" y="72" font-size="7" fill="#63e6f0">TATTOO</text>
+</g>
+<g fill="#ffd08a"><rect x="16" y="27" width="4" height="6"/><rect x="24" y="27" width="4" height="6"/><rect x="32" y="27" width="4" height="6"/><rect x="200" y="27" width="4" height="6"/><rect x="208" y="27" width="4" height="6"/><rect x="216" y="27" width="4" height="6"/><rect x="16" y="103" width="4" height="6"/><rect x="24" y="103" width="4" height="6"/><rect x="208" y="103" width="4" height="6"/><rect x="216" y="103" width="4" height="6"/></g>
+<!-- arcade cabinets + floor glow -->
+<g>
+  <rect x="8" y="64" width="26" height="40" rx="2" fill="#0a0a18" stroke="#b79dff" stroke-width="1.1"/><rect x="13" y="69" width="16" height="12" fill="#ff4d88" opacity=".7"/><circle cx="18" cy="90" r="2" fill="#ffe066"/><circle cx="26" cy="90" r="1.4" fill="#63e6f0"/>
+  <rect x="206" y="64" width="26" height="40" rx="2" fill="#0a0a18" stroke="#63e6f0" stroke-width="1.1"/><rect x="211" y="69" width="16" height="12" fill="#63e6f0" opacity=".65"/><circle cx="216" cy="90" r="2" fill="#ff6b99"/><circle cx="224" cy="90" r="1.4" fill="#ffe066"/>
+  <g fill="#ff4d88" opacity=".35"><ellipse cx="21" cy="70" rx="13" ry="10"/><ellipse cx="219" cy="70" rx="13" ry="10" fill="#63e6f0"/></g>
+</g>
+<g stroke="#63e6f0" stroke-width="1" opacity=".4"><path d="M96 88 L84 132 M144 88 L156 132 M120 88 V132 M106 88 L102 132 M134 88 L138 132"/></g>
+<g fill="#ffd08a" opacity=".55"><rect x="36" y="116" width="26" height="2"/><rect x="176" y="116" width="26" height="2"/></g>
+<g fill="#ffe066"><circle cx="74" cy="48" r="1.2"/><circle cx="166" cy="48" r="1.2"/></g>
+<g font-family="ui-monospace,monospace" font-size="6.2" letter-spacing=".9" fill="#d9d3c4" opacity=".62"><text x="12" y="13">// THE_UNDERLINE // LINE 0</text><text x="228" y="13" text-anchor="end">PACHINKO / 24H</text></g>
+
+  <rect width="240" height="132" fill="url(#hl-sector-underline-scan)"/>
+  <path d="M6 14 V6 H14 M226 6 H234 V14 M234 118 V126 H226" fill="none" stroke="#ffe9c4" stroke-width=".8" opacity=".35"/>
+</svg>

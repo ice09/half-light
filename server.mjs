@@ -28,7 +28,7 @@ const MAX_VERSIONS = (() => {
 })();
 const TIMEOUT_MS = (() => {
   const n = Number(process.env.EVOLVE_TIMEOUT_MS);
-  return Number.isFinite(n) && n > 0 ? Math.floor(n) : 240000;
+  return Number.isFinite(n) && n > 0 ? Math.floor(n) : 900000;
 })();
 
 const MAX_BODY_BYTES = 64 * 1024;
@@ -367,6 +367,12 @@ const TRIGGER_MEANING = {
   ending_deal: "post-ending ('deal') reality rewrite — the city continues in a mutated form after the ending.",
   ending_true: "post-ending ('true') reality rewrite — the city continues in a mutated form after the ending.",
   manual: 'the player pressed EVOLVE and asked the city to change itself; use the directive if present, otherwise choose a bold new direction.',
+  auto_relay: 'a random auto-evolution pulse answered the player switching on a carrier relay — make the grid visibly answer that touch, tied to the relay and aimed at the player.',
+  auto_echo: 'a random auto-evolution pulse answered the player recovering an echo tape — let the recovered memory bleed into the city and speak back to the player.',
+  auto_side: "a random auto-evolution pulse answered the player completing the noodle side job — reward the small human kindness with a warm, targeted shift.",
+  auto_dialogue: 'a random auto-evolution pulse answered a conversation the player just had — turn the name or idea from that exchange into a visible player-facing change.',
+  auto_district: 'a random auto-evolution pulse answered the player entering a district — let that place notice the player and mutate in relation to where they stand.',
+  auto_ending: 'a random auto-evolution pulse answered the player reaching an ending — rewrite the afterglow around that choice while keeping the city explorable.',
 };
 
 function buildPrompt({ version, latest, trigger, lang, prompt, directive, contextJson, history, lastMutation }) {
@@ -560,7 +566,6 @@ async function callModel(promptText, deadline) {
       try {
         child = spawn(OPENCODE_BIN, [
           'run',
-          '--standalone',
           '--model',
           MODEL,
           '--format',
@@ -1005,6 +1010,8 @@ async function handleEvolve(body) {
           name: h.name,
           summary_en: h.summary_en,
           summary_de: h.summary_de,
+          trigger: h.trigger,
+          createdAt: h.createdAt,
         })),
       };
       html = buildVersionHtml(base, anchors, [...state.mutations, candidateMutation], manifest);

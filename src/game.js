@@ -21,6 +21,9 @@ const tx = v => (v && typeof v === 'object' ? (v[LANG] ?? v.en ?? '') : v);
 const txL = (v, lang) => (v && typeof v === 'object' ? (v[lang] ?? v.en ?? '') : v);
 function saveLang() { try { localStorage.setItem(LANG_KEY, LANG); } catch (e) {} }
 
+/* Pre-rendered scene SVGs, inlined from art/*.svg by build.mjs. */
+const ART_LIBRARY = /*__ART_LIBRARY__*/{};
+
 /* =========================================================================
    01 · CONSTANTS + WORLD GRID
    ========================================================================= */
@@ -39,6 +42,7 @@ const DISTRICTS = [
   { id:'capsule',  sector:'03', name:{en:'CAPSULE ROW',   de:'KAPSELZEILE'},     desc:{en:'home, supposedly',              de:'Zuhause, angeblich'},              rect:[2,42,62,109],    color:'#ff6b99' },
   { id:'underline',sector:'04', name:{en:'THE UNDERLINE', de:'DIE UNTERLINIE'},  desc:{en:'bright lights, no windows',     de:'Helle Lichter, keine Fenster'},    rect:[63,42,144,55],   color:'#b79dff' },
   { id:'bazaar',   sector:'05', name:{en:'NIGHT BAZAAR',  de:'NACHTBASAR'},      desc:{en:'everything is for sale, twice', de:'Alles ist zu verkaufen, zweimal'}, rect:[63,56,144,109],  color:'#ffe066' },
+  { id:'rosen',    sector:'07', name:{en:'ROSEN HOUSE',   de:'ROSEN-HAUS'},      desc:{en:'empathy on the exam table',     de:'Empathie auf dem Prüfungstisch'},  rect:[184,45,197,77],  color:'#ff5fa2' },
   { id:'docks',    sector:'06', name:{en:'DROWNED DOCKS', de:'ERSOFFENE DOCKS'}, desc:{en:'the tide keeps receipts',       de:'Die Flut vergisst keine Rechnung'},rect:[145,44,217,109], color:'#7aa2ff' },
 ];
 const DISTRICT = Object.fromEntries(DISTRICTS.map(d => [d.id, d]));
@@ -163,6 +167,10 @@ function baseFloor(d) {
         case 'docks':
           cl = r < .72 ? 'B' : r < .9 ? 'm' : 'd';
           ch = r2 < .8 ? '·' : r2 < .93 ? ',' : ':';
+          break;
+        case 'rosen':
+          cl = r < .6 ? 't' : r < .86 ? 'f' : 'v';
+          ch = r2 < .78 ? '·' : r2 < .92 ? ',' : '·';
           break;
         default:
           cl = r < .8 ? 'm' : 'd';
@@ -694,10 +702,35 @@ function ensureSpot(x, y, cl = 'm', radius = 1) {
   clearFloor(x - radius, y - radius, x + radius, y + radius, '·', cl, true);
 }
 
+function drawRosenQuarter() {
+  // gated block in the Drowned Docks: lobby, Voigt-Kampff/opera rooms, kipple room, hidden back room
+  clearFloor(184, 45, 197, 77, '·', 't', false);
+  for (let x = 184; x <= 197; x++) { putSolid(x, 45, '═', 'v'); putSolid(x, 77, '═', 'v'); }
+  for (let y = 46; y <= 76; y++) { putSolid(184, y, '║', 'v'); putSolid(197, y, '║', 'v'); }
+  putSolid(184, 45, '╔', 'P'); putSolid(197, 45, '╗', 'P'); putSolid(184, 77, '╚', 'P'); putSolid(197, 77, '╝', 'P');
+  for (let x = 185; x <= 196; x++) {
+    if (x !== 188 && x !== 194) putSolid(x, 57, '─', 'P');
+    if (x !== 189 && x !== 190) putSolid(x, 65, '─', 'P');
+  }
+  for (let y = 46; y <= 56; y++) putSolid(191, y, '│', 'P');
+  for (let y = 66; y <= 76; y++) if (y !== 72) putSolid(191, y, '│', 'P');
+  putSolid(184, 61, '▤', 'C');
+  putSolid(191, 72, '▤', 'P');
+  overlayText(184, 77, 14, 'ROSEN·HOUSE', 'P');
+  floorText(186, 59, '·ROSEN·', 'P');
+  floorText(193, 63, 'V-K', 'C');
+  // decor (kept off door/aisle columns)
+  putSolid(186, 47, '▤', 'y'); putSolid(187, 47, '▤', 'y');
+  putSolid(193, 47, '◆', 'P'); putSolid(195, 47, '◆', 'C');
+  putSolid(185, 67, '▒', 'm'); putSolid(186, 67, '░', 'n'); putSolid(186, 68, '▒', 'm');
+  putSolid(192, 74, '▤', 'v'); putSolid(193, 74, '▤', 'v');
+  floorText(186, 55, 'OWL', 'P');
+  floorText(193, 55, 'ARIA', 'C');
+}
 function generateWorld() {
   rng = mulberry32(0xC0FFEE);
   fillTiles(0, 0, W - 1, H - 1, '▓', 'x', 1, K.WALL);
-  for (const d of DISTRICTS) baseFloor(d);
+  for (const d of DISTRICTS) if (d.id !== 'rosen') baseFloor(d);
   buildCapsuleBase();
   buildBazaarBase();
   buildHelixBase();
@@ -715,6 +748,7 @@ function generateWorld() {
     tile(x, 80, '═', 'B', 0, K.BRIDGE);
   }
   drawCompounds();
+  drawRosenQuarter();
   rng = mulberry32(0xBADF00D);
   // carve echo spots
   for (const e of ECHOES) {
@@ -758,6 +792,8 @@ function generateWorld() {
    03 · WORLD CONTENT — POIS, PEOPLE, TAPES, QUESTS
    ========================================================================= */
 const TOWER = { id: 'tower', x: 50, y: 38, name: { en: 'DEAD AIR CONSOLE', de: 'DEAD-AIR-KONSOLE' } };
+const ROSEN_GATE = { x: 184, y: 61, name: { en: 'ROSEN HOUSE GATE', de: 'TOR DES ROSEN-HAUSES' } };
+const ROSEN_DOOR = { x: 191, y: 72, name: { en: "PRIS'S ROOM", de: 'PRIS’ RAUM' } };
 
 const NODES = [
   { id:'home',      name:{en:'CAPSULE 13B', de:'KAPSEL 13B'},        district:'capsule',   x:15,  y:90,
@@ -767,7 +803,7 @@ const NODES = [
   { id:'ghost',     name:{en:'GHOST STATION', de:'GEISTERBAHNHOF'},   district:'underline', x:139, y:52,
     desc:{en:'A platform for trains that never existed.', de:'Ein Bahnsteig für Züge, die es nie gab.'} },
   { id:'bazaar',    name:{en:"MAMA VOLT'S", de:"MAMA VOLT'S"},        district:'bazaar',    x:95,  y:91,
-    desc:{en:'Noodles, rumors, and generous bad credit.', de:'Nudeln, Gerüchte und großzügiger Kredit trotz schlechter Bonität.'} },
+    desc:{en:'Noodles, rumors, and generous bad credit.', de:'Nudeln, Gerüchte und großzügiger Kredit selbst bei schlechter Bonität.'} },
   { id:'spire',     name:{en:'HELIX LOBBY', de:'HELIX-FOYER'},        district:'helix',     x:109, y:30,
     desc:{en:'Marble, glass, and plausible deniability.', de:'Marmor, Glas und glaubhafte Ausreden.'} },
   { id:'gardens',   name:{en:'GLASS GARDENS', de:'GLASGÄRTEN'},       district:'gardens',   x:169, y:32,
@@ -782,7 +818,7 @@ const NODE = Object.fromEntries(NODES.map(n => [n.id, n]));
 const RELAYS = [
   { id:'capsule', name:{en:'SPIN CITY RELAY', de:'SPIN-CITY-RELAIS'}, short:{en:'SPIN', de:'SPIN'},       key:{en:'SPIN', de:'SPIN'},
     x:47,  y:72, district:'capsule', speed:0.82, width:0.20,
-    note:{en:'The laundromat sign coughs back to life.', de:'Das Schild der Wäscherei räuspert sich und erwacht wieder zum Leben.'} },
+    note:{en:'The laundromat sign coughs back to life.', de:'Das Schild der Wäscherei röchelt sich zurück ins Leben.'} },
   { id:'bazaar',  name:{en:'BAZAAR RELAY', de:'BASAR-RELAIS'},        short:{en:'LANTERN', de:'LATERNE'}, key:{en:'LANTERN', de:'LATERNE'},
     x:119, y:88, district:'bazaar',  speed:0.95, width:0.18,
     note:{en:'A thousand paper lanterns catch like a held breath.', de:'Tausend Papierlaternen leuchten auf wie ein angehaltener Atemzug.'} },
@@ -794,7 +830,7 @@ const RELAYS = [
     note:{en:'Roots wrapped around old fiber pull the Static out of the soil.', de:'Wurzeln um alte Glasfaser ziehen das Rauschen aus dem Boden.'} },
   { id:'docks',   name:{en:'TIDE RELAY', de:'FLUT-RELAIS'},           short:{en:'TIDE', de:'FLUT'},       key:{en:'TIDE', de:'FLUT'},
     x:161, y:74, district:'docks',   speed:0.92, width:0.18,
-    note:{en:"The bay exhales. A foghorn sounds from somewhere it shouldn't.", de:'Die Bucht atmet aus. Ein Nebelhorn ertönt, wo keins hingehört.'} },
+    note:{en:"The bay exhales. A foghorn sounds from somewhere it shouldn't.", de:'Die Bucht atmet aus. Ein Nebelhorn ertönt, wo keines hingehört.'} },
 ];
 const RELAY = Object.fromEntries(RELAYS.map(r => [r.id, r]));
 
@@ -815,6 +851,11 @@ const NPCS = {
   moss:     { x:175, y:28,  ch:'S', kind:'key', name:{en:'MOSS', de:'MOSS'}, role:{en:'Botanist · seed pirate', de:'Botanikerin · Saatgutpiratin'}, portrait:'moss' },
   k0:       { x:204, y:83,  ch:'K', kind:'key', name:{en:'K-0', de:'K-0'}, role:{en:'Dockmaster · last union synth', de:'Hafenmeister · letzter Gewerkschafts-Synth'}, portrait:'k0' },
   zero:     { x:132, y:50,  ch:'Z', kind:'key', name:{en:'ZERO', de:'ZERO'}, role:{en:'Arcade ghost · probably a person', de:'Arcade-Geist · wahrscheinlich ein Mensch'}, portrait:'zero' },
+  rachael:  { x:188, y:50,  ch:'R', kind:'key', name:{en:'RACHAEL ROSEN', de:'RACHAEL ROSEN'}, role:{en:'Voigt-Kampff examiner · Rosen House', de:'Voigt-Kampff-Prüferin · Rosen-Haus'}, portrait:'rachael', rosen:true },
+  luba:     { x:194, y:50,  ch:'L', kind:'key', name:{en:'LUBA LUFT', de:'LUBA LUFT'}, role:{en:'Soprano · rehearsing an aria', de:'Sopranistin · probt eine Arie'}, portrait:'luba', rosen:true },
+  eldon:    { x:193, y:61,  ch:'E', kind:'key', name:{en:'ELDON ROSEN', de:'ELDON ROSEN'}, role:{en:'Director · Rosen Association', de:'Direktor · Rosen-Vereinigung'}, portrait:'eldon', rosen:true },
+  isidore:  { x:188, y:70,  ch:'I', kind:'key', name:{en:'JOHN ISIDORE', de:'JOHN ISIDORE'}, role:{en:'Kipple keeper · back-room friend', de:'Kipple-Verwalter · Freund im Hinterzimmer'}, portrait:'isidore', rosen:true },
+  pris:     { x:194, y:70,  ch:'P', kind:'key', name:{en:'PRIS STRATTON', de:'PRIS STRATTON'}, role:{en:'Hiding in the back room', de:'Versteckt sich im hinteren Raum'}, portrait:'pris', rosen:true },
   kim:      { x:41,  y:74,  ch:'k', kind:'amb', name:{en:'OLD KIM', de:'ALTER KIM'}, role:{en:'Night porter · off shift', de:'Nachtportier · Feierabend'}, lines:[
     {en:'Machines quit at 3:07. Not slowed down. Quit. Like they remembered something better to do.',
      de:'Um 3:07 haben die Maschinen einfach aufgehört. Nicht langsamer geworden – aufgehört. Als hätten sie sich an etwas Besseres erinnert.'} ] },
@@ -853,7 +894,7 @@ const ECHOES = [
   { id:'e5',  x:70,  y:10,  district:'helix',
     title:{en:'PERFORMANCE REVIEW', de:'LEISTUNGSBEURTEILUNG'},
     text:{en:'Meridian internal memo: <span class="amber">"The Static program is exceeding projections in low-margin districts. Recommend expansion to the waterfront. Note: WHITEOUT has begun improvising. Requesting permission to—"</span> The rest of the memo has been replaced by hold music.',
-          de:'Interne Meridian-Akte: <span class="amber">„Das Rauschen-Programm übertrifft die Prognosen in ertragsschwachen Bezirken. Ausweitung auf das Hafengebiet empfohlen. Hinweis: WHITEOUT beginnt zu improvisieren. Bitte um Freigabe zur—“</span> Der Rest der Akte wurde durch Warteschleifenmusik ersetzt.'} },
+          de:'Interne Meridian-Akte: <span class="amber">„Das Rausch-Programm übertrifft die Prognosen in ertragsschwachen Bezirken. Ausweitung auf das Hafengebiet empfohlen. Hinweis: WHITEOUT beginnt zu improvisieren. Bitte um Freigabe zur—“</span> Der Rest der Akte wurde durch Warteschleifenmusik ersetzt.'} },
   { id:'e6',  x:150, y:39,  district:'gardens',
     title:{en:"THE GARDENER'S LOAN", de:'DAS GÄRTNERDARLEHEN'},
     text:{en:'Moss, recording a seed catalog: <span class="amber">"Borrowed tomato, returned tomato, three generations later. The city thinks it owns things. Plants know better. We are all just cuttings from somebody who hoped."</span>',
@@ -865,7 +906,7 @@ const ECHOES = [
   { id:'e8',  x:7,   y:36,  district:'static',
     title:{en:'WEATHER REPORT', de:'WETTERBERICHT'},
     text:{en:'Emergency broadcast, looped: <span class="amber">"Tonight: acid drizzle, light static, chance of forgetting your mother\'s maiden name. Tomorrow: same. Tomorrow: same. Tomorrow:—"</span> The loop has run for nine years. Nobody noticed when it became true.',
-          de:'Notdurchsage in Endlosschleife: <span class="amber">„Heute Nacht: saurer Niesel, leichte Störung, vereinzelt vergisst man den Geburtsnamen der Mutter. Morgen: dasselbe. Morgen: dasselbe. Morgen:—“</span> Die Schleife läuft seit neun Jahren. Niemand hat gemerkt, wann sie wahr wurde.'} },
+          de:'Notdurchsage in Endlosschleife: <span class="amber">„Heute Nacht: saurer Niesel, geringe Störungen, vereinzelt vergisst man den Mädchennamen der Mutter. Morgen: dasselbe. Morgen: dasselbe. Morgen:—“</span> Die Schleife läuft seit neun Jahren. Niemand hat bemerkt, wann sie wahr geworden ist.'} },
   { id:'e9',  x:59,  y:6,   district:'static', value:36,
     title:{en:'TEST PATTERN', de:'TESTBILD'},
     text:{en:'Engineer\'s voice: <span class="amber">"If you\'re hearing this, the tower is still on. Good. WHITEOUT can erase a record, but it can\'t erase a habit. Press record. Press record. Press record."</span>',
@@ -899,7 +940,7 @@ const ENDINGS = {
       ],
       de:[
         'Du spielst jeden Trägerschlüssel roh ab. Was alle gleichzeitig hören, kann das Rauschen nicht mehr umschreiben.',
-        'Vesper-9 wacht mit Kopfschmerzen und dem eigenen Gedächtnis auf. Dächer füllen sich mit unerlaubtem Licht. In Mama Volts Block kochen sie Nudeln für jeden, der auftaucht. Am Dead-Air-Turm bleibt das Mikrofon offen.',
+        'Vesper-9 wacht mit Kopfschmerzen und dem eigenen Gedächtnis auf. Auf den Dächern brennt unerlaubtes Licht. In Mama Volts Block kochen sie Nudeln für jeden, der auftaucht. Am Dead-Air-Turm bleibt das Mikrofon offen.',
         'WHITEOUT wird zur Fußnote in einer Stadt, die endlich wieder weiß, wie man sich beschwert. Die Skyline ist nicht sauber. Sie ist besser.',
       ],
     },
@@ -984,6 +1025,10 @@ const el = {
   overlay: $('overlay'), overlayCard: $('overlay-card'), title: $('title-screen'),
   vpDistrict: $('vp-district'), vpPrompt: $('vp-prompt'), vpPromptText: $('vp-prompt-text'),
   vpToast: $('vp-toast'), vpPulse: $('vp-pulse'), vpGlitch: $('vp-glitch'),
+  layout: document.querySelector('.layout'), statusBar: $('statusbar'), artDock: $('art-dock'), statusDock: $('status-dock'),
+  signalCard: $('signal-card'), scLabel: $('sc-label'), scBadge: $('sc-badge'), scArt: $('sc-art'), scIdle: $('sc-idle'),
+  scIdx: $('sc-idx'), scName: $('sc-name'), scDesc: $('sc-desc'), scXY: $('sc-xy'), scStatic: $('sc-static'),
+  scFoot: $('sc-foot'), scCode: $('sc-code'), scLive: $('sc-live'),
   panePath: $('pane-path'), paneMeta: $('pane-meta'), ticker: $('ticker'), clock: $('clock'),
   statSector: $('stat-sector'), statXY: $('stat-xy'), statIntegrity: $('stat-integrity'),
   statOverclock: $('stat-overclock'), statRelays: $('stat-relays'), statEchoes: $('stat-echoes'), statCredits: $('stat-credits'),
@@ -1012,7 +1057,7 @@ function freshState() {
     relays: { capsule:false, bazaar:false, spire:false, gardens:false, docks:false },
     nodes: { home:true, underline:false, ghost:false, bazaar:false, spire:false, gardens:false, docks:false, static:false },
     echoes: {}, shell: {},
-    flags: { metMama:false, side:0, ended:null, evoAuto:{} },
+    flags: { metMama:false, side:0, ended:null, rosen:{ pass:false, open:false, prisOpen:false, rachael:false, luba:false, eldon:false, isidore:false, pris:false, mercy:0, test:0 } },
     lastNode: 'home', elapsed: 0,
     stats: { steps:0, blinks:0, warps:0, scans:0 },
   };
@@ -1025,6 +1070,7 @@ function normalizeSave(raw) {
   out.relays = Object.assign(base.relays, raw.relays || {});
   out.nodes = Object.assign(base.nodes, raw.nodes || {});
   out.flags = Object.assign(base.flags, raw.flags || {});
+  out.flags.rosen = Object.assign(base.flags.rosen, (raw.flags && raw.flags.rosen) || {});
   out.stats = Object.assign(base.stats, raw.stats || {});
   out.echoes = raw.echoes && typeof raw.echoes === 'object' ? raw.echoes : {};
   out.shell = raw.shell && typeof raw.shell === 'object' ? raw.shell : {};
@@ -1153,6 +1199,53 @@ const PORTRAITS = {
      \  '-------------'  /
       '-----------------'
           ░▒▓█ TAPE █▓▒░
+`),
+  rachael: art(String.raw`
+        .-"""""-.
+       /  .-. .-.  \
+      |  ( o ) ( o ) |
+      |   \_/   \_/  |
+      |     .---.    |
+       \   '---'   /
+        '-._____.-'
+         /|     |\
+`),
+  luba: art(String.raw`
+         .-~~~~-.
+        /  .--.  \
+       |  (o  o)  |
+       |   \__/   |
+        \  .--.  /
+         | |  | |
+         |_|  |_|
+        /_|    |_\
+`),
+  eldon: art(String.raw`
+        .--------.
+       / .------. \
+      | | [][]   | |
+      | |  .--.  | |
+      |  \ '--' /  |
+       \  '----'  /
+        '--------'
+`),
+  isidore: art(String.raw`
+         .-""""-.
+        /  .--.  \
+       |  (o  o)  |
+       |   \__/   |
+       |  .------.|
+        \ | /\   /
+         \|_/ \_/
+`),
+  pris: art(String.raw`
+         .-~~~~-.
+        /  .--.  \
+       |  (o  o)  |
+       |   \__/   |
+        \ .------.
+         | |    | |
+         |_|    |_|
 `),
 };
 
@@ -1298,10 +1391,29 @@ function setFacing(dir) {
   if (!DIRV[dir]) dir = 'down';
   S.player.dir = dir; S.player.dx = DIRV[dir][0]; S.player.dy = DIRV[dir][1];
 }
+function rosenFlags() {
+  if (!S.flags.rosen) S.flags.rosen = { pass:false, open:false, prisOpen:false, rachael:false, luba:false, eldon:false, isidore:false, pris:false, mercy:0, test:0 };
+  return S.flags.rosen;
+}
+function syncRosenWorldFlags() {
+  const rf = rosenFlags();
+  if (rf.open) tile(ROSEN_GATE.x, ROSEN_GATE.y, '·', 't', 0, K.FLOOR);
+  else putSolid(ROSEN_GATE.x, ROSEN_GATE.y, '▤', 'C');
+  if (rf.prisOpen) tile(ROSEN_DOOR.x, ROSEN_DOOR.y, '·', 't', 0, K.FLOOR);
+  else putSolid(ROSEN_DOOR.x, ROSEN_DOOR.y, '▤', 'P');
+}
+function rosenGatedTile(x, y) {
+  const rf = rosenFlags();
+  if (!rf.open && ((x === ROSEN_GATE.x && y === ROSEN_GATE.y) || (districtAt(x, y) && districtAt(x, y).id === 'rosen'))) return true;
+  if (!rf.prisOpen && x >= 192 && x <= 196 && y >= 66 && y <= 76) return true;
+  return false;
+}
 function isLockedEntity(x, y) {
   for (const r of RELAYS) if (r.x === x && r.y === y) return { type:'relay', id:r.id, x, y };
   for (const v of VENDING) if (v.x === x && v.y === y) return { type:'vending', id:v.id, x, y };
   if (TOWER.x === x && TOWER.y === y) return { type:'tower', id:'tower', x, y };
+  if (x === ROSEN_GATE.x && y === ROSEN_GATE.y && !rosenFlags().open) return { type:'rosen_gate', id:'rosen_gate', x, y };
+  if (x === ROSEN_DOOR.x && y === ROSEN_DOOR.y && !rosenFlags().prisOpen) return { type:'rosen_door', id:'rosen_door', x, y };
   for (const [id, n] of Object.entries(NPCS)) if (n.x === x && n.y === y) return { type:'npc', id, x, y };
   return null;
 }
@@ -1401,7 +1513,7 @@ function posTarget(x, y, label, type) { return { x, y, label, type }; }
 function getObjective() {
   if (S.flags.ended) {
     return {
-      id: T('FREE ROAM', 'FREIE FAHRT'), title: T('THE CITY IS YOURS', 'DIE STADT GEHÖRT DIR'),
+      id: T('FREE ROAM', 'FREIES SPIEL'), title: T('THE CITY IS YOURS', 'DIE STADT GEHÖRT DIR'),
       text: T('No thread, no timer. Re-read tapes, hunt the last echoes, or watch the neon breathe. The grid remembers you now.',
               'Keine Spur, kein Timer. Hör dir Bänder noch einmal an, jag die letzten Echos oder sieh dem Neon beim Atmen zu. Das Netz erinnert sich jetzt an dich.'),
       target: null, free: true,
@@ -1419,7 +1531,7 @@ function getObjective() {
     return {
       id: T('02 / FIND THE FIXER', '02 / FIND DIE FIXERIN'), title: T('MAMA KNOWS', 'MAMA WEISS BESCHEID'),
       text: T('Spin City is humming again. A fixer called Mama Volt holds court in the Night Bazaar. Find her stall, west of the radio kiosk.',
-              'Spin City brummt wieder. Eine Fixerin namens Mama Volt hält im Nachtbasar Hof. Such ihre Bude westlich des Radio-Kiosks.'),
+              'Spin City brummt wieder. Eine Fixerin namens Mama Volt hält im Nachtbasar ihren Hof. Such ihre Bude westlich des Radio-Kiosks.'),
       target: posTarget(89, 92, 'MAMA VOLT', 'npc'),
     };
   }
@@ -1454,6 +1566,8 @@ function getInteractableAt(x, y) {
   for (const r of RELAYS) if (r.x === x && r.y === y) return { type:'relay', id:r.id, x, y, active:!!S.relays[r.id] };
   for (const v of VENDING) if (v.x === x && v.y === y) return { type:'vending', id:v.id, x, y };
   if (TOWER.x === x && TOWER.y === y) return { type:'tower', id:'tower', x, y };
+  if (x === ROSEN_GATE.x && y === ROSEN_GATE.y && !rosenFlags().open) return { type:'rosen_gate', id:'rosen_gate', x, y };
+  if (x === ROSEN_DOOR.x && y === ROSEN_DOOR.y && !rosenFlags().prisOpen) return { type:'rosen_door', id:'rosen_door', x, y };
   for (const [id, n] of Object.entries(NPCS)) if (n.x === x && n.y === y) return { type:'npc', id, x, y };
   return null;
 }
@@ -1474,6 +1588,8 @@ function promptFor(it) {
   if (it.type === 'npc') return T('TALK · ', 'REDEN · ') + npcName(NPCS[it.id]);
   if (it.type === 'vending') return T('BROWSE · ', 'DURCHSTÖBERN · ') + tx(VEND[it.id].name);
   if (it.type === 'tower') return T('JACK CONSOLE · DEAD AIR', 'KONSOLE ANZAPFEN · DEAD AIR');
+  if (it.type === 'rosen_gate') { const rf = rosenFlags(); return T('ROSEN GATE · ', 'ROSEN-TOR · ') + (rf.open ? T('OPEN', 'OFFEN') : rf.pass ? T('USE REFERRAL', 'SCHEIN VORLEGEN') : T('SEALED', 'VERSIEGELT')); }
+  if (it.type === 'rosen_door') return T("PRIS'S DOOR · ", 'PRIS’ TÜR · ') + (rosenFlags().isidore ? T('OPEN LATCH', 'RIEGEL ÖFFNEN') : T('SEALED', 'VERSIEGELT'));
   return '';
 }
 
@@ -1533,7 +1649,7 @@ function syncHud() {
     navHtml = `<span class="nav-arrow">${nv.arrow}</span><span>${esc(obj.target.label)}</span><span class="nav-dist">${nv.d} m</span>`;
     el.missionNav.classList.remove('none');
   } else {
-    navHtml = `<span class="nav-arrow">∞</span><span>${T('NO ACTIVE THREAD', 'KEINE AKTIVE SPUR')}</span><span class="nav-dist">${T('FREE ROAM', 'FREIE FAHRT')}</span>`;
+    navHtml = `<span class="nav-arrow">∞</span><span>${T('NO ACTIVE THREAD', 'KEINE AKTIVE SPUR')}</span><span class="nav-dist">${T('FREE ROAM', 'FREIES SPIEL')}</span>`;
     el.missionNav.classList.add('none');
   }
   setHTML(el.missionNav, navHtml);
@@ -1569,6 +1685,7 @@ function syncHud() {
 
   // map coordinate count
   setText(el.mapCount, Object.values(S.nodes).filter(Boolean).length + '/' + NODES.length);
+  syncSignalIdle();
   updatePrompt();
 }
 
@@ -1590,12 +1707,192 @@ function renderWave(force = false) {
 }
 
 /* =========================================================================
+   08b · SIGNAL FEED — small SVG scene slot + idle telemetry
+   Pre-rendered art is inlined into ART_LIBRARY. A future server endpoint can
+   provide live SVGs via window.HALF_LIGHT_ART.setEndpoint()/HALF_LIGHT_ART_ENDPOINT:
+     URL template with {id}, or base URL (client adds ?id=...). The endpoint
+     receives the scene id (sector-<id>, interact-<type>) and should return SVG.
+   ========================================================================= */
+const SIGNAL_INTERACTIONS = {
+  'interact-relay': { badgeEn:'INTERACT', badgeDe:'KONTAKT', capEn:'CARRIER RELAY', capDe:'TRÄGERRELAIS', code:'i:relay' },
+  'interact-npc': { badgeEn:'INTERACT', badgeDe:'KONTAKT', capEn:'DIALOGUE CHANNEL', capDe:'DIALOGKANAL', code:'i:npc' },
+  'interact-vending': { badgeEn:'INTERACT', badgeDe:'KONTAKT', capEn:'VENDING LINK', capDe:'AUTOMATEN-LINK', code:'i:vend' },
+  'interact-tower': { badgeEn:'INTERACT', badgeDe:'KONTAKT', capEn:'BROADCAST CONSOLE', capDe:'SENDEKONSOLE', code:'i:tower' },
+  'interact-echo': { badgeEn:'INTERACT', badgeDe:'KONTAKT', capEn:'RECOVERED MEMORY', capDe:'GEFUNDENE ERINNERUNG', code:'i:echo' },
+};
+const SIGNAL_FALLBACK_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 132"><rect width="240" height="132" fill="#070a13"/><polygon points="120,42 144,66 120,90 96,66" fill="none" stroke="#ffd08a" stroke-width="2"/><circle cx="120" cy="66" r="4" fill="#63e6f0"/></svg>';
+const SIGNAL = {
+  mode: 'idle', scene: null, pending: null, token: 0, timer: 0,
+  endpoint: (typeof window.HALF_LIGHT_ART_ENDPOINT === 'string' ? window.HALF_LIGHT_ART_ENDPOINT : ''),
+  cache: new Map(),
+};
+const SIGNAL_DOCK_MQ = window.matchMedia('(min-width: 1000px) and (min-height: 600px)');
+function placeStatusBar() {
+  if (!el.statusBar || !el.statusDock || !el.layout) return;
+  if (SIGNAL_DOCK_MQ.matches) {
+    if (el.statusBar.parentElement !== el.statusDock) el.statusDock.appendChild(el.statusBar);
+  } else if (el.statusBar.parentElement !== el.app) {
+    el.app.insertBefore(el.statusBar, el.layout);
+  }
+}
+function signalEndpoint() {
+  return SIGNAL.endpoint || (typeof window.HALF_LIGHT_ART_ENDPOINT === 'string' ? window.HALF_LIGHT_ART_ENDPOINT : '');
+}
+function signalRemoteUrl(id) {
+  const ep = signalEndpoint(); if (!ep) return '';
+  if (ep.includes('{id}')) return ep.replace(/\{id\}/g, encodeURIComponent(id));
+  return ep + (ep.includes('?') ? '&' : '?') + 'id=' + encodeURIComponent(id);
+}
+function sanitizeSignalSvg(raw) {
+  const txt = String(raw || '').trim();
+  if (!/^<svg[\s>]/i.test(txt)) return '';
+  let doc;
+  try { doc = new DOMParser().parseFromString(txt, 'image/svg+xml'); } catch (e) { return ''; }
+  if (!doc || !doc.documentElement || doc.documentElement.nodeName.toLowerCase() !== 'svg') return '';
+  if (doc.getElementsByTagName('parsererror').length) return '';
+  doc.querySelectorAll('script, foreignObject, iframe, object, embed, image, a').forEach(n => n.remove());
+  for (const node of doc.querySelectorAll('*')) {
+    for (const attr of Array.from(node.attributes)) {
+      const name = attr.name.toLowerCase(), val = attr.value;
+      if (name.startsWith('on') || name === 'style' || /javascript:/i.test(val) ||
+          /url\s*\(\s*['"]?(?!#)/i.test(val) ||
+          ((name === 'href' || name === 'xlink:href') && !val.trim().startsWith('#'))) node.removeAttribute(attr.name);
+    }
+  }
+  try { return new XMLSerializer().serializeToString(doc.documentElement); } catch (e) { return ''; }
+}
+function signalSvgFor(id) {
+  if (!SIGNAL.cache.has(id)) SIGNAL.cache.set(id, sanitizeSignalSvg(ART_LIBRARY[id] || ''));
+  return SIGNAL.cache.get(id);
+}
+function signalMeta(id) {
+  if (typeof id === 'string' && id.startsWith('sector-')) {
+    const d = DISTRICT[id.slice(7)];
+    if (d) return { badge: T('SECTOR', 'SEKTOR'), caption: `${T('SECTOR', 'SEKTOR')} ${d.sector} // ${dName(d)}`, code: 's:' + d.sector };
+  }
+  const it = SIGNAL_INTERACTIONS[id];
+  if (it) return { badge: T(it.badgeEn, it.badgeDe), caption: T(it.capEn, it.capDe), code: it.code };
+  const raw = String(id || '').replace(/^(interact|sector)-/, '').replace(/-/g, ' ').toUpperCase();
+  return { badge: T('SIGNAL', 'SIGNAL'), caption: raw || 'EXT', code: 'ext' };
+}
+function signalSetSvg(svg) {
+  if (!el.scArt) return;
+  if (!svg) { el.scArt.innerHTML = `<div class="sc-art-missing">${T('NO VISUAL', 'KEIN BILD')}</div>`; return; }
+  el.scArt.innerHTML = svg;
+  const node = el.scArt.querySelector('svg');
+  if (node) {
+    node.setAttribute('preserveAspectRatio', 'xMidYMid slice');
+    node.setAttribute('aria-hidden', 'true');
+    node.removeAttribute('role');
+    node.removeAttribute('aria-label');
+  }
+}
+async function signalFetchRemote(id, token) {
+  const url = signalRemoteUrl(id); if (!url) return;
+  const ctrl = new AbortController();
+  const to = setTimeout(() => ctrl.abort(), 3000);
+  try {
+    const res = await fetch(url, { signal: ctrl.signal, cache: 'no-store', headers: { Accept: 'image/svg+xml' } });
+    if (!res.ok) return;
+    const clean = sanitizeSignalSvg(await res.text());
+    if (!clean) return;
+    if (SIGNAL.token !== token || SIGNAL.mode !== 'art' || SIGNAL.scene !== id) return;
+    signalSetSvg(clean);
+  } catch (e) { /* keep the pre-rendered fallback */ }
+  finally { clearTimeout(to); }
+}
+function syncSignalIdle() {
+  if (!el.scIdle || !el.signalCard) return;
+  const p = S.player;
+  const d = districtAt(p.x, p.y) || { sector:'--', name:{en:'THE GRID', de:'DAS NETZ'}, desc:{en:'between districts', de:'zwischen den Bezirken'} };
+  setText(el.scIdx, T('SECTOR ', 'SEKTOR ') + d.sector);
+  setText(el.scName, dName(d));
+  setText(el.scDesc, dDesc(d));
+  setText(el.scXY, 'X ' + pad3(p.x) + ' · Y ' + pad3(p.y));
+  setText(el.scStatic, staticLevel() + '% ' + T('STATIC', 'RAUSCHEN'));
+  if (SIGNAL.mode === 'idle') {
+    setText(el.scBadge, T('IDLE', 'RUHE'));
+    setText(el.scFoot, T('AWAITING SIGNAL', 'WARTE AUF SIGNAL'));
+    setText(el.scCode, 's:' + d.sector);
+  }
+}
+function refreshSignalCard() {
+  if (!el.signalCard) return;
+  el.signalCard.setAttribute('aria-label', T('Signal feed', 'Signal-Feed'));
+  setText(el.scLabel, T('SIGNAL FEED', 'SIGNAL-FEED'));
+  if (SIGNAL.mode === 'art' && SIGNAL.scene) {
+    const meta = signalMeta(SIGNAL.scene);
+    setText(el.scBadge, meta.badge);
+    setText(el.scFoot, meta.caption);
+    setText(el.scCode, meta.code);
+    if (el.scArt) el.scArt.setAttribute('aria-label', meta.caption);
+  }
+  syncSignalIdle();
+}
+function showSignalIdle() {
+  if (!el.signalCard) return;
+  clearTimeout(SIGNAL.timer); SIGNAL.timer = 0;
+  SIGNAL.mode = 'idle'; SIGNAL.scene = null; SIGNAL.pending = null; SIGNAL.token++;
+  el.signalCard.dataset.mode = 'idle'; el.signalCard.classList.remove('art-in');
+  if (el.scArt) { el.scArt.hidden = true; el.scArt.innerHTML = ''; el.scArt.removeAttribute('aria-label'); }
+  if (el.scIdle) el.scIdle.hidden = false;
+  refreshSignalCard();
+}
+function resetSignalArt() {
+  clearTimeout(SIGNAL.timer); SIGNAL.timer = 0;
+  SIGNAL.mode = 'idle'; SIGNAL.scene = null; SIGNAL.pending = null; SIGNAL.token++;
+  if (el.signalCard) { el.signalCard.dataset.mode = 'idle'; el.signalCard.classList.remove('art-in'); }
+  if (el.scArt) { el.scArt.hidden = true; el.scArt.innerHTML = ''; el.scArt.removeAttribute('aria-label'); }
+  if (el.scIdle) el.scIdle.hidden = false;
+  refreshSignalCard();
+}
+function presentSignalArt(id) {
+  if (!el.signalCard || !id) return;
+  clearTimeout(SIGNAL.timer); SIGNAL.timer = 0;
+  SIGNAL.mode = 'art'; SIGNAL.scene = id; SIGNAL.pending = null;
+  const token = ++SIGNAL.token;
+  const meta = signalMeta(id);
+  el.signalCard.dataset.mode = 'art';
+  el.signalCard.classList.remove('art-in'); void el.signalCard.offsetWidth; el.signalCard.classList.add('art-in');
+  if (el.scIdle) el.scIdle.hidden = true;
+  if (el.scArt) el.scArt.hidden = false;
+  signalSetSvg(signalSvgFor(id) || SIGNAL_FALLBACK_SVG);
+  refreshSignalCard();
+  if (el.scLive) {
+    el.scLive.textContent = '';
+    setTimeout(() => { if (SIGNAL.mode === 'art' && SIGNAL.scene === id) el.scLive.textContent = meta.caption; }, 30);
+  }
+  signalFetchRemote(id, token);
+}
+function showSignalArt(id, opts = {}) {
+  if (!id || mode !== 'play') return false;
+  if (overlay && !opts.force) { SIGNAL.pending = { id }; return false; }
+  presentSignalArt(id);
+  return true;
+}
+function flushPendingSignalArt() {
+  if (SIGNAL.pending && mode === 'play' && !overlay) {
+    const p = SIGNAL.pending; SIGNAL.pending = null; presentSignalArt(p.id);
+  }
+}
+window.HALF_LIGHT_ART = {
+  show: (id, opts) => showSignalArt(id, opts),
+  idle: showSignalIdle,
+  register: (id, svg) => { const clean = sanitizeSignalSvg(svg); if (!id || !clean) return false; SIGNAL.cache.set(String(id), clean); return true; },
+  setEndpoint: url => { SIGNAL.endpoint = typeof url === 'string' ? url : ''; return SIGNAL.endpoint; },
+  get endpoint() { return signalEndpoint(); },
+  get current() { return SIGNAL.mode === 'art' ? SIGNAL.scene : null; },
+  get mode() { return SIGNAL.mode; },
+  get scenes() { return Object.keys(ART_LIBRARY); },
+};
+
+/* =========================================================================
    09 · MAPS — SVG schematic, shared by sidebar and full-screen overlay
    ========================================================================= */
 const MAP_LABELS = [
   ['static', 12, 8, 'start', 4.1], ['helix', 104, 7.6, 'middle', 4.5], ['gardens', 213, 8, 'end', 4.1],
   ['capsule', 8, 56, 'start', 4.1], ['underline', 104, 46.8, 'middle', 3.6], ['bazaar', 70, 64, 'start', 4.1],
-  ['docks', 149.5, 53, 'start', 4.1],
+  ['docks', 149.5, 53, 'start', 4.1], ['rosen', 190.5, 74.6, 'middle', 2.6],
 ];
 // schematic footprints of the big landmarks, so the map reads as a city, not a pie chart
 const MAP_PLAZAS = [
@@ -1613,9 +1910,9 @@ function mapBaseMarkup(big) {
   return `
     <rect class="mp-bg" x="0" y="0" width="220" height="112"></rect>
     <g class="mp-grid">${mapGridLines()}</g>
-    ${DISTRICTS.map(d => {
+    ${DISTRICTS.slice().sort((a, b) => (a.id === 'rosen' ? 1 : 0) - (b.id === 'rosen' ? 1 : 0)).map(d => {
       const [x0, y0, x1, y1] = d.rect;
-      return `<rect class="mp-dist" x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" fill="${d.color}" stroke="${d.color}" stroke-width="${big ? .32 : .55}"></rect>`;
+      return `<rect class="mp-dist${d.id === 'rosen' ? ' mp-rosen' : ''}" x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" fill="${d.color}" stroke="${d.color}" stroke-width="${big ? .32 : .55}"></rect>`;
     }).join('')}
     <path class="mp-water" d="M198 58 H220 V112 H185 V99 H198 Z"></path>
     <path class="mp-water" d="M208 90 L215 90 L213 94 L209 94 Z" opacity=".3"></path>
@@ -1625,7 +1922,7 @@ function mapBaseMarkup(big) {
     <path class="mp-road" d="M63 42 H144 M63 56 H144" stroke-width="${big ? .75 : 1.15}"></path>
     <path class="mp-road-major" d="M2 21 H217 M2 79 H217 M32 2 V109 M104 2 V109 M182 2 V109" stroke-width="${big ? 1.35 : 2.2}"></path>
     <path class="mp-road-dash" d="M2 21 H217 M2 79 H217 M32 2 V109 M104 2 V109 M182 2 V109" stroke-width="${big ? .25 : .38}"></path>
-    ${big ? MAP_LABELS.map(([id, x, y, anchor, fs]) => `<text class="mp-label ${fs > 4.2 ? 'big' : ''}" x="${x}" y="${y}" text-anchor="${anchor}" font-size="${fs}">${esc(dName(DISTRICT[id]))}</text>`).join('') : ''}
+    ${big ? MAP_LABELS.map(([id, x, y, anchor, fs]) => `<text class="mp-label ${fs > 4.2 ? 'big' : ''}" x="${x}" y="${y}" text-anchor="${anchor}" font-size="${fs}">${esc(id === 'rosen' ? 'ROSEN' : dName(DISTRICT[id]))}</text>`).join('') : ''}
     <g class="mp-dyn"></g>`;
 }
 function mapGridLines() {
@@ -1666,6 +1963,9 @@ function dynamicMapMarkup(big) {
   if (S.flags.side === 1) {
     const k = NPCS.k0, rr2 = big ? 2.2 : 3.6;
     out += `<circle class="mp-side" cx="${k.x}" cy="${k.y}" r="${rr2}" stroke-width="${big ? .45 : .8}" stroke-dasharray="${big ? '.8 1.1' : '1.4 1.8'}"></circle>`;
+  }
+  { const rf = S.flags.rosen || {}, gs = big ? 1.3 : 2.2, gsw = big ? .6 : 1.1;
+    out += `<rect class="mp-rosen-gate${rf.open ? ' on' : ''}${rf.pass && !rf.open ? ' ready' : ''}" x="${ROSEN_GATE.x - gs}" y="${ROSEN_GATE.y - gs}" width="${gs * 2}" height="${gs * 2}" stroke-width="${gsw}" transform="rotate(45 ${ROSEN_GATE.x} ${ROSEN_GATE.y})"></rect>`;
   }
   // player marker with facing wedge
   const deg = S.player.dir === 'right' ? 0 : S.player.dir === 'down' ? 90 : S.player.dir === 'left' ? 180 : 270;
@@ -1714,7 +2014,10 @@ function fitViewport() {
   const fs = chooseFontSize(rect);
   const lh = Math.round(fs * 1.16 * 10) / 10;
   const cw = charWidthAt(fs);
-  let cols = Math.floor((rect.width - 6) / cw);
+  const vcs = getComputedStyle(el.viewport);
+  const padX = (parseFloat(vcs.paddingLeft) || 0) + (parseFloat(vcs.paddingRight) || 0);
+  const availW = Math.max(200, rect.width - padX);
+  let cols = Math.floor((availW - 6) / cw);
   let rows = Math.floor((rect.height - 4) / lh);
   cols = Math.max(27, Math.min(136, cols));
   rows = Math.max(14, Math.min(46, rows));
@@ -1810,13 +2113,17 @@ function afterStep() {
   const d = districtAt(p.x, p.y);
   if (d) {
     if (lastRuntimeDistrict !== d.id) {
-      lastRuntimeDistrict = d.id; showDistrictBanner(d); Sound.setMood(d.id); evoEmit('district', { id: d.id, name: dName(d) });
+      const prevDistrict = lastRuntimeDistrict;
+      lastRuntimeDistrict = d.id; showDistrictBanner(d); Sound.setMood(d.id); evoEmit('district', { id: d.id, name: dName(d) }); showSignalArt('sector-' + d.id);
       if (!seenDistricts.has(d.id)) {
         seenDistricts.add(d.id);
         addLogL('MAP', `<strong>${esc(d.name.en)}</strong> — ${esc(d.desc.en)}.`, `<strong>${esc(d.name.de)}</strong> — ${esc(d.desc.de)}.`);
         if (d.id === 'static') addLogL('TIP', 'Red <strong>!</strong> fields are static bleed. Do not stand in them — blink across or sprint. Amber <strong>▚</strong> walls are cracked: blink through.',
                                               'Rote <strong>!</strong>-Felder sind Rauschen. Stell dich nicht hinein — blink dich durch oder sprint. Bernsteinfarbene <strong>▚</strong>-Wände sind rissig: blink hindurch.');
+        if (d.id === 'rosen') addLogL('TIP', 'Rosen House: the Voigt-Kampff room is north-west, the opera room north-east, the kipple room south, and a latched back room hides behind it.',
+                                            'Rosen-Haus: Der Voigt-Kampff-Raum liegt nordwestlich, der Opernraum nordöstlich, der Kipple-Raum südlich, und dahinter verbirgt sich ein verriegelter Hinterraum.');
       }
+      if (prevDistrict !== null && prevDistrict !== d.id) maybeAutoEvolve('district', { id: d.id });
     }
   } else lastRuntimeDistrict = null;
   for (const n of NODES) {
@@ -1848,7 +2155,7 @@ function doBlink() {
   for (let d = 1; d <= BLINK_RANGE; d++) {
     const nx = p.x + dx * d, ny = p.y + dy * d;
     if (!inb(nx, ny)) break;
-    if (!SOL[ID(nx, ny)] && !isLockedEntity(nx, ny)) best = { x: nx, y: ny, d };
+    if (!SOL[ID(nx, ny)] && !isLockedEntity(nx, ny) && !rosenGatedTile(nx, ny)) best = { x: nx, y: ny, d };
   }
   if (!best) {
     blinkCD = .25; Sound.error();
@@ -1954,7 +2261,7 @@ function closeOverlay() {
   el.overlayCard.className = 'modal';
   if (old.onClose) { try { old.onClose(); } catch (e) {} }
   evoEmit('overlay', { type: old.type, open: false });
-  if (mode === 'play') { saveGame(); renderWorld(); syncHud(); renderMaps(); updatePrompt(); el.viewport.focus({ preventScroll:true }); }
+  if (mode === 'play') { saveGame(); renderWorld(); syncHud(); renderMaps(); updatePrompt(); el.viewport.focus({ preventScroll:true }); flushPendingSignalArt(); if (typeof EVO !== 'undefined' && EVO.autoState && EVO.autoState.pending) scheduleAutoQuestion(650); }
   else if (mode === 'title') { (el.btnResume.hidden ? el.btnStart : el.btnResume).focus({ preventScroll:true }); }
 }
 const OVERLAY_FOCUSABLE = '[data-choice]:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), a[href]';
@@ -2009,7 +2316,8 @@ function manualBodyEn() {
       <div class="keyrow"><kbd>R</kbd><span><b>Pulse scan.</b> Maps jacks within 18m and pings the nearest echo tape.</span></div>
       <div class="keyrow"><kbd>M / H</kbd><span><b>Map / manual.</b> This booklet opens with H.</span></div>
       <div class="keyrow"><kbd>/</kbd><span><b>Terminal.</b> Focus the prompt below, type <code>help</code>, then Esc to release. Tap the world to release focus on touch.</span></div>
-      <div class="keyrow"><kbd>V</kbd><span><b>Evolve.</b> Ask the self-modification daemon for the next version of the city (<code>_vN</code>) and get redirected into it.</span></div>
+      <div class="keyrow"><kbd>V</kbd><span><b>Versions.</b> Browse every version of the city with its summary, date and trigger; open any existing build or ask the daemon to rewrite the next one.</span></div>
+      <div class="keyrow"><kbd>N</kbd><span><b>New run / debug wipe.</b> Destroys all local data (save, language, settings, auto-evolution state) in <code>localStorage</code> and starts a fresh run.</span></div>
       <p style="margin-top:9px"><b>On touch screens:</b> use the on-screen D-pad to run and watch for the <code>JACK</code> / <code>BLINK</code> / <code>WARP</code> / <code>SCAN</code> buttons; tap the glowing prompt to interact, and tap the command line to type.</p>
       <h3 style="margin-top:16px">TELEPORT, TWICE</h3>
       <p><b>BLINK — Q.</b> Short-range teleport up to 6 tiles in the direction you face. It phases straight through walls and water. Land anywhere walkable. 1.6s cooldown. The arrow beside BLINK in the footer shows your facing.</p>
@@ -2021,17 +2329,18 @@ function manualBodyEn() {
       <p><b>WHITEOUT — ☼.</b> Something is broadcasting from Static Yard. Find out what it wants at the Dead Air console once five relays are online.</p>
       <p><b>The Static — !.</b> Red ! fields in Static Yard drain Integrity while you stand in them. Step out, blink across, or sprint. If Integrity hits zero you reboot at your last jack and lose 15c. Elsewhere it slowly self-repairs.</p>
       <p><b>Echo tapes — ✦.</b> Ten memories are hidden around Vesper-9. Each pays 12c. Find all ten and a third ending unlocks at the tower. Some rooms have no doors.</p>
+      <p><b>Rosen House — Sector 07.</b> A gated block in Drowned Docks, east of Pier 9 (gate ▤). Ask Juno Kade in Helix Spire for a referral once a carrier relay is humming, then step inside: Voigt-Kampff test, opera room, kipple room and a latched back room holding five residents of the old Rosen Association.</p>
       <h3 style="margin-top:16px">TERMINAL COMMANDS</h3>
-      <p><code>help</code> · <code>scan</code> · <code>warp arcade</code> · <code>status</code> · <code>echoes</code> · <code>map</code> · <code>manual</code> · <code>evolve [wish]</code> · <code>whoami</code> · <code>about</code> · <code>clear</code></p>
+      <p><code>help</code> · <code>scan</code> · <code>warp arcade</code> · <code>status</code> · <code>echoes</code> · <code>map</code> · <code>manual</code> · <code>versions</code> · <code>evolve [wish]</code> · <code>new</code> · <code>whoami</code> · <code>about</code> · <code>clear</code></p>
       <h3 style="margin-top:16px">CREDITS &amp; UPGRADES</h3>
       <p>Relays pay 25c, echoes 12c, side jobs 40c. Vending machines (▣) sell NANO-STIM (15c, +50 Integrity) and one permanent HARDEN SHELL per machine (40c, +25 max Integrity).</p>
     </div>
     <div class="manual-wide">
       <h3>GLYPH KEY</h3>
-      <p><code>@</code> you · <code>◈</code> relay (pink = dark, amber = online) · <code>☼</code> Dead Air console · <code>◎</code> mapped jack · <code>○</code> unmapped jack · <code>▣</code> vending machine · <code>✦</code> echo tape · <code>!</code> static hazard · <code>▚</code> cracked wall (blink through) · <code>≈</code> water · <code>♣</code> tree.</p>
+      <p><code>@</code> you · <code>◈</code> relay (pink = dark, amber = online) · <code>☼</code> Dead Air console · <code>◎</code> mapped jack · <code>○</code> unmapped jack · <code>▣</code> vending machine · <code>▤</code> Rosen gate / inner door · <code>✦</code> echo tape · <code>!</code> static hazard · <code>▚</code> cracked wall (blink through) · <code>≈</code> water · <code>♣</code> tree.</p>
       <p>Locals wear bright badge letters — amber for key contacts, violet for passing faces. Lettering printed on a roof is a sign, not a person. Box-drawing lines are buildings, roads and rails; shaded blocks are roofs and walls.</p>
       <h3>SELF-MODIFICATION</h3>
-      <p>The mutation daemon listens on <code>POST /api/evolve</code> and writes each new build to <code>_v1/</code>, <code>_v2/</code>, … on this server. Press <b>V</b> (or the <b>EVO</b> chip) to send a request with your own directive. Real milestones trigger it automatically: first relay, all five relays, the noodle delivery, all ten tapes, and every ending. Your save carries over.</p>
+      <p>The mutation daemon listens on <code>POST /api/evolve</code> and writes each new build to <code>_v1/</code>, <code>_v2/</code>, … on this server. Press <b>V</b> (or the <b>EVO</b> chip) to browse every version and its details, open any existing build, or start a manual rewrite with your own directive. <b>Auto-evolve</b> is random and player-bound: some actions (relays, echoes, conversations, districts, side jobs, endings) can make the city ask a question; only if you accept does it rewrite itself. Cooldowns, pending questions and the AUTO toggle live in <code>localStorage</code>. Your save carries over.</p>
       <p>The daemon needs <code>node server.mjs</code> (OpenCode Go / DeepSeek on the server side). Opened as a plain file or static host, the city still plays, but EVO reports the daemon offline.</p>
     </div>
   </div>
@@ -2044,33 +2353,35 @@ function manualBodyDe() {
       <h3>DIE STADT BESPIELEN</h3>
       <div class="keyrow"><kbd>WASD / ↑↓←→</kbd><span><b>Laufen.</b> Richtung halten — Rook ist flott unterwegs.</span></div>
       <div class="keyrow"><kbd>SHIFT</kbd><span><b>Sprinten.</b> Beim Laufen halten. Kostet Overclock; regeneriert, sobald du langsamer wirst.</span></div>
-      <div class="keyrow"><kbd>E / LEERTASTE</kbd><span><b>Jack in.</b> Reden, Relais lesen, Automaten durchstöbern, den Turm stellen.</span></div>
+      <div class="keyrow"><kbd>E / LEERTASTE</kbd><span><b>Jack in.</b> Reden, Relais prüfen, Automaten durchstöbern, den Turm herausfordern.</span></div>
       <div class="keyrow"><kbd>R</kbd><span><b>Pulsscan.</b> Kartiert Jacks im Umkreis von 18 m und pingt das nächste Echo-Band an.</span></div>
       <div class="keyrow"><kbd>M / H</kbd><span><b>Karte / Handbuch.</b> Dieses Heft öffnet mit H.</span></div>
       <div class="keyrow"><kbd>/</kbd><span><b>Terminal.</b> Fokussiert die Eingabe unten, tippe <code>help</code>, dann löst Esc den Fokus. Am Touchscreen tippst du in die Welt, um ihn zu lösen.</span></div>
-      <div class="keyrow"><kbd>V</kbd><span><b>Evolve.</b> Bitte den Mutationsdaemon um die nächste Version der Stadt (<code>_vN</code>) und lass dich hineinleiten.</span></div>
-      <p style="margin-top:9px"><b>Auf Touchscreens:</b> Mit dem D-Pad unten links läufst du; die Tasten <code>JACK</code> / <code>BLINK</code> / <code>WARP</code> / <code>SCAN</code> erscheinen eingeblendet. Tippe auf den leuchtenden Hinweis, um zu interagieren, und auf die Befehlszeile, um zu tippen.</p>
+      <div class="keyrow"><kbd>V</kbd><span><b>Versionen.</b> Durchstöbere jede Version der Stadt mit Zusammenfassung, Datum und Auslöser; öffne einen bestehenden Build oder bitte den Daemon um den nächsten Umbau.</span></div>
+      <div class="keyrow"><kbd>N</kbd><span><b>Neuer Lauf / Debug-Wipe.</b> Löscht alle lokalen Daten (Spielstand, Sprache, Einstellungen, Auto-Evolve-Zustand) in <code>localStorage</code> und startet einen frischen Lauf.</span></div>
+      <p style="margin-top:9px"><b>Auf Touchscreens:</b> Mit dem Steuerkreuz unten links läufst du; die Tasten <code>JACK</code> / <code>BLINK</code> / <code>WARP</code> / <code>SCAN</code> sind eingeblendet. Tippe auf den leuchtenden Hinweis, um zu interagieren, und auf die Befehlszeile, um zu tippen.</p>
       <h3 style="margin-top:16px">ZWEIMAL TELEPORTIEREN</h3>
       <p><b>BLINK — Q.</b> Kurzstrecken-Teleport bis zu 6 Kacheln in Blickrichtung. Durchquert Wände und Wasser. Lande nur auf begehbarem Grund. 1,6 s Abklingzeit. Der Pfeil neben BLINK unten zeigt deine Blickrichtung.</p>
-      <p><b>WARP — T.</b> Fern-Teleport zwischen kartierten Jacks. Steh neben einem ◎-Jack (unmarkierte sind blasse ○) oder pulsscanne ihn, dann drück T und wähle ein Ziel. Warpen ist sofort und kostenlos.</p>
+      <p><b>WARP — T.</b> Fern-Teleport zwischen kartierten Jacks. Stell dich neben einen ◎-Jack (unmarkierte sind blasse ○) oder scanne ihn mit dem Puls, dann drück T und wähle ein Ziel. Warpen ist sofort und kostenlos.</p>
     </div>
     <div class="manual-col">
       <h3>DAS NETZ</h3>
       <p><b>Trägerrelais — ◈.</b> Fünf tote Relais hüten die Trägerschlüssel der Stadt: SPIN, LATERNE, KONSENS, WURZEL, FLUT. Zapfe ein Relais an, raste seine Trägerwelle zweimal im cyanfarbenen Band ein, und der Schlüssel gehört dir. Ein Lock im schmalen goldenen Zentrum ist ein <b>PERFECT</b>-Lock: +5c und +2 Integrität pro Lock. Alle fünf wecken den Dead-Air-Turm.</p>
       <p><b>WHITEOUT — ☼.</b> Etwas sendet aus dem Rauschhof. Finde am Dead-Air-Pult heraus, was es will, sobald fünf Relais online sind.</p>
-      <p><b>Das Rauschen — !.</b> Rote !-Felder im Rauschhof saugen an deiner Integrität, solange du darin stehst. Geh raus, blink dich durch oder sprint. Bei null startest du an deinem letzten Jack neu und verlierst 15 c. Sonst repariert sich die Integrität langsam von selbst.</p>
+      <p><b>Das Rauschen — !.</b> Rote !-Felder im Rauschhof zehren an deiner Integrität, solange du dich darin aufhältst. Geh raus, blink dich hindurch oder sprint. Bei null startest du an deinem letzten Jack neu und verlierst 15 c. Sonst repariert sich die Integrität langsam von selbst.</p>
       <p><b>Echo-Bänder — ✦.</b> Zehn Erinnerungen liegen in Vesper-9 versteckt. Jedes bringt 12 c. Finde alle zehn, dann schaltet sich am Turm ein drittes Ende frei. Manche Räume haben keine Tür.</p>
+      <p><b>Rosen-Haus — Sektor 07.</b> Ein abgeriegelter Block in den Ersoffenen Docks, östlich von Pier 9 (Tor ▤). Lass dir von Juno Kade im Helix-Turm einen Schein ausstellen, sobald ein Trägerrelais brummt, und tritt ein: Voigt-Kampff-Test, Opernraum, Kipple-Raum und ein verriegelter Hinterraum mit fünf Bewohnern der alten Rosen-Vereinigung.</p>
       <h3 style="margin-top:16px">TERMINALBEFEHLE</h3>
-      <p><code>help</code> · <code>scan</code> · <code>warp arkade</code> · <code>status</code> · <code>echoes</code> · <code>map</code> · <code>manual</code> · <code>evolve [wunsch]</code> · <code>whoami</code> · <code>about</code> · <code>clear</code></p>
+      <p><code>help</code> · <code>scan</code> · <code>warp arkade</code> · <code>status</code> · <code>echoes</code> · <code>map</code> · <code>manual</code> · <code>versions</code> · <code>evolve [wunsch]</code> · <code>new</code> · <code>whoami</code> · <code>about</code> · <code>clear</code></p>
       <h3 style="margin-top:16px">CREDITS &amp; UPGRADES</h3>
-      <p>Relais geben 25 c, Echos 12 c, Nebenjobs 40 c. Automaten (▣) verkaufen NANO-STIM (15 c, +50 Integrität) und pro Automat einmal HARTE SCHALE (40 c, +25 max. Integrität).</p>
+      <p>Relais geben 25 c, Echos 12 c, Nebenjobs 40 c. Automaten (▣) verkaufen NANO-STIM (15 c, +50 Integrität) und je Automat einmal HARTE SCHALE (40 c, +25 max. Integrität).</p>
     </div>
     <div class="manual-wide">
       <h3>ZEICHENERKLÄRUNG</h3>
       <p><code>@</code> du · <code>◈</code> Relais (pink = dunkel, amber = online) · <code>☼</code> Dead-Air-Pult · <code>◎</code> kartierter Jack · <code>○</code> unkartierter Jack · <code>▣</code> Automat · <code>✦</code> Echo-Band · <code>!</code> Rauschfeld · <code>▚</code> rissige Wand (durchblinken) · <code>≈</code> Wasser · <code>♣</code> Baum.</p>
       <p>Einheimische tragen helle Buchstaben-Marken — amber für Schlüsselpersonen, violett für Laufkundschaft. Buchstaben auf einem Dach sind ein Schild, keine Person. Kastenlinien sind Gebäude, Straßen und Schienen; schattierte Blöcke sind Dächer und Wände.</p>
       <h3>SELBSTMODIFIKATION</h3>
-      <p>Der Mutationsdaemon lauscht auf <code>POST /api/evolve</code> und schreibt jeden neuen Build als <code>_v1/</code>, <code>_v2/</code>, … auf diesem Server. Drück <b>V</b> (oder den <b>EVO</b>-Chip), um mit einem eigenen Wunsch einen Umbau zu beauftragen. Echte Meilensteine lösen ihn automatisch aus: erstes Relais, alle fünf Relais, die Nudellieferung, alle zehn Bänder und jedes Ende. Dein Spielstand wandert mit.</p>
+      <p>Der Mutationsdaemon lauscht auf <code>POST /api/evolve</code> und schreibt jeden neuen Build als <code>_v1/</code>, <code>_v2/</code>, … auf diesem Server. Drück <b>V</b> (oder den <b>EVO</b>-Chip), um jede Version mit Details zu durchstöbern, einen bestehenden Build zu öffnen oder einen manuellen Umbau mit eigenem Wunsch zu starten. <b>Auto-Evolve</b> ist zufällig und an deine Aktionen gebunden: Relais, Echos, Gespräche, Bezirke, Nebenjobs oder Enden können die Stadt dazu bringen, eine Frage zu stellen; nur wenn du zustimmst, schreibt sie sich neu. Abklingzeiten, offene Fragen und der AUTO-Schalter liegen in <code>localStorage</code>. Dein Spielstand wandert mit.</p>
       <p>Der Daemon braucht <code>node server.mjs</code> (OpenCode Go / DeepSeek auf der Serverseite). Als lose Datei oder auf reinem Static-Hosting bleibt die Stadt spielbar, aber EVO meldet den Daemon offline.</p>
     </div>
   </div>
@@ -2180,7 +2491,7 @@ function openEchoModal(e, idx, count) {
       <h2 class="dlg-name">${esc(echoTitle(e))}</h2>
       <div class="dlg-role">${storm ? L(`recovered memory · storm cache · archive +${value}c`, `gefundene Erinnerung · Sturm-Cache · Archiv +${value}c`) : L('recovered memory · archive +12c', 'gefundene Erinnerung · Archiv +12c')}</div>
       <div class="dlg-text"><p>${echoText(e)}</p></div>
-      ${storm ? `<div class="dlg-note amber">${L('Storm cache — triple payout for crossing the static belt.', 'Sturm-Cache – dreifache Auszahlung für den Weg durch den Rauschgürtel.')}</div>` : ''}
+      ${storm ? `<div class="dlg-note amber">${L('Storm cache — triple payout for crossing the static belt.', 'Sturm-Cache – dreifache Belohnung für den Weg durch den Rauschgürtel.')}</div>` : ''}
       ${count >= 10 ? `<div class="dlg-note amber">${L('ALL TEN TAPES RECOVERED — something at Dead Air Tower is listening for them.', 'ALLE ZEHN BÄNDER GEBORGEN — etwas im Dead-Air-Turm hört ihnen zu.')}</div>` : ''}
       <div class="choices">${choiceBtn(0, count >= 10 ? L('ARCHIVE TAPE · ALL TEN', 'BAND ARCHIVIEREN · ALLE ZEHN') : L('ARCHIVE TAPE', 'BAND ARCHIVIEREN'), 'primary')}</div>
     </div></div>`);
@@ -2199,7 +2510,8 @@ function collectEchoAt(x, y) {
   saveDirty = true; renderMaps(); syncHud();
   evoEmit('echo', { id: e.id, count });
   openEchoModal(e, idx, count);
-  if (count >= 10) queueAutoEvolution('all_tapes');
+  showSignalArt('interact-echo');
+  maybeAutoEvolve('echo', { id: e.id, count });
 }
 
 
@@ -2222,6 +2534,7 @@ function openDialogue(opts) {
     </div></div>`);
   openOverlay({ type:'dialogue', html, handlers, ariaLabel:(opts.name || 'Dialog') + L(' dialogue', '-Dialog') });
   evoEmit('dialogue', { name: opts.name || '' });
+  if (!String(opts.path || '').startsWith('side://')) maybeAutoEvolve('dialogue', { name: opts.name || '', path: opts.path || '' });
 }
 
 function talkTo(id) {
@@ -2242,6 +2555,11 @@ function talkTo(id) {
     case 'moss': return talkMoss();
     case 'k0': return talkK0();
     case 'zero': return talkZero();
+    case 'rachael': return talkRachael();
+    case 'luba': return talkLuba();
+    case 'eldon': return talkEldon();
+    case 'isidore': return talkIsidore();
+    case 'pris': return talkPris();
   }
 }
 
@@ -2257,7 +2575,7 @@ function talkMama() {
     const body = LANG === 'de' ? `<p class="big">„Du bist der Kurier mit dem analogen Rig. Gut. Ich kann dich bis hierher denken hören.“</p>
       <p>Vor drei Nächten wurde jedes Relais in Vesper-9 auf einmal still. Kein Blackout – ein Lockout. Jemand mit Root-Zugriff hat den Stecker gezogen und die Stadt mit Notlügen weiterbrummen lassen.</p>
       <p>Wenn du Antworten willst, hör auf, den Bürgermeister zu fragen, und zieh die Trägerschlüssel aus den Relais. Fünf Schlüssel, ein Sendeturm. Rate, welcher.</p>
-      <p>${S.relays.capsule ? 'Spin City hast du schon wachgekitzelt. Gut. Der Rest wartet: Helix-Turm, Glasgärten, Ersoffene Docks. Mein Radio-Kiosk östlich von hier ist ein einfaches zweites Ziel.' : 'Fang mit dem Waschsalon in der Kapselzeile an. Er ist das einzige Relais, das niemand gesichert hat.'}</p>
+      <p>${S.relays.capsule ? 'Spin City hast du schon aufgeweckt. Gut. Der Rest wartet: Helix-Turm, Glasgärten, Ersoffene Docks. Mein Radio-Kiosk östlich von hier ist ein leichtes zweites Ziel.' : 'Fang mit dem Waschsalon in der Kapselzeile an. Er ist das einzige Relais, das niemand gesichert hat.'}</p>
       <p>Noch was. Ich habe eine warme Mahlzeit für einen alten Freund an Pier 9 eingepackt. K-0. Herz aus Blech, Gedächtnis wie ein Sieb. Bring sie ihm, dann ist es dir was wert.</p>` : `<p class="big">"You're the courier with the analog rig. Good. I can hear you thinking from here."</p>
       <p>Three nights ago every relay in Vesper-9 went quiet at once. Not a blackout — a lockout. Somebody with root access pulled the plug and left the city humming on backup lies.</p>
       <p>If you want answers, stop asking the mayor and start pulling carrier keys out of the relays. Five keys, one broadcast tower. Guess which tower.</p>
@@ -2319,7 +2637,263 @@ function talkJuno() {
     <p>Helix wanted a clean skyline. The Static was cheaper than demolition. Now it's loose. It eats the edges first — laundromats, night markets, the parts of a city that don't photograph well.</p>
     <p>If you're going up Dead Air Tower, you'll need all five carrier keys. The Spire relay is on the plaza south of here. Twist its wave gently — it still answers to old root credentials.</p>`;
   openDialogue({ path:'comms://juno_kade', kicker:L('UNPAID LEAVE · HELIX SPIRE', 'UNBEZAHLTER URLAUB · HELIX-TURM'), name:npcName(npc), role, portraitCls:'p-juno', art:PORTRAITS.juno, body,
-    choices:[ { label:L('ASK: WHY HELP ME?', 'FRAGEN: WARUM HILFST DU MIR?'), action: junoWhy }, { label:L('LEAVE', 'GEHEN'), cls:'primary', action: closeOverlay } ] });
+    choices:[
+      { label:L('ASK: WHY HELP ME?', 'FRAGEN: WARUM HILFST DU MIR?'), action: junoWhy },
+      { label:L('ASK ABOUT THE ROSEN HOUSE', 'NACH DEM ROSEN-HAUS FRAGEN'), action: talkJunoRosen },
+      { label:L('LEAVE', 'GEHEN'), cls:'primary', action: closeOverlay },
+    ] });
+}
+function talkJunoRosen() {
+  const rf = rosenFlags();
+  if (rf.pass) {
+    const bodyEn = `<p class="big">"The old Rosen House, east of Pier 9 in the Drowned Docks. The gate is marked ▤."</p><p>Show them my chit. They still owe me a favour — and tell Rachael the owl is looking tired.</p>`;
+    const bodyDe = `<p class="big">„Das alte Rosen-Haus, östlich von Pier 9 in den Ersoffenen Docks. Das Tor ist mit ▤ markiert.“</p><p>Zeig ihnen meinen Schein. Sie schulden mir noch einen Gefallen — und sag Rachael, die Eule sieht müde aus.</p>`;
+    openDialogue({ path:'comms://juno_kade', kicker:L('ROSEN HOUSE · REFERRAL', 'ROSEN-HAUS · SCHEIN'), name:npcName(NPCS.juno), role:esc(npcRole(NPCS.juno)), portraitCls:'p-juno', art:PORTRAITS.juno, body: LANG === 'de' ? bodyDe : bodyEn,
+      choices:[{ label:L('THANKS', 'DANKE'), cls:'primary', action: closeOverlay }] });
+    return;
+  }
+  if (activeRelayCount() < 1) {
+    const bodyEn = `<p class="big">"Rosen House? Not yet."</p><p>Wake a carrier relay first. The people behind that gate only listen to someone with a little current behind them. Come back when the grid hums.</p>`;
+    const bodyDe = `<p class="big">„Rosen-Haus? Noch nicht.“</p><p>Weck zuerst ein Trägerrelais. Die Leute hinter diesem Tor hören nur Leuten zu, hinter denen ein bisschen Saft steckt. Komm wieder, wenn das Netz brummt.</p>`;
+    openDialogue({ path:'comms://juno_kade', kicker:L('ROSEN HOUSE · NOT YET', 'ROSEN-HAUS · NOCH NICHT'), name:npcName(NPCS.juno), role:esc(npcRole(NPCS.juno)), portraitCls:'p-juno', art:PORTRAITS.juno, body: LANG === 'de' ? bodyDe : bodyEn,
+      choices:[{ label:L('BACK', 'ZURÜCK'), action: talkTo.bind(null, 'juno') }, { label:L('LEAVE', 'GEHEN'), cls:'primary', action: closeOverlay }] });
+    return;
+  }
+  rf.pass = true; saveGame(); renderMaps();
+  addLogL('ROSE', 'Referral received — Rosen House gate is in <strong>Drowned Docks</strong>, east of Pier 9 (▤).',
+                   'Schein erhalten — das Tor zum Rosen-Haus steht in den <strong>Ersoffenen Docks</strong>, östlich von Pier 9 (▤).');
+  showToastL('ROSEN HOUSE REFERRAL // DROWNED DOCKS', 'SCHEIN FÜRS ROSEN-HAUS // ERSOFFENE DOCKS', 'good', 3400);
+  const bodyEn = `<p class="big">"The old Rosen House. The original empathy clinic, before Meridian bought the skyline."</p>
+    <p>It still stands two blocks east of Pier 9, behind a sealed gate marked <span class="cyan">▤</span>. They still run the old Voigt-Kampff tests for anyone with a referral. Here — my chit.</p>
+    <p class="dim">Rachael runs the test room on the left. Luba sings on the right. Isidore sweeps the back hall. Don't feed the owl.</p>`;
+  const bodyDe = `<p class="big">„Das alte Rosen-Haus. Die ursprüngliche Empathie-Klinik, bevor Meridian die Skyline aufgekauft hat.“</p>
+    <p>Es steht noch zwei Blocks östlich von Pier 9, hinter einem versiegelten Tor mit der Markierung <span class="cyan">▤</span>. Für alle mit Schein führen sie noch die alten Voigt-Kampff-Tests durch. Hier, mein Schein.</p>
+    <p class="dim">Rachael leitet den Testraum links. Luba singt rechts. Isidore fegt den hinteren Flur. Und fütter bloß nicht die Eule.</p>`;
+  openDialogue({ path:'comms://juno_kade', kicker:L('ROSEN HOUSE · REFERRAL', 'ROSEN-HAUS · SCHEIN'), name:npcName(NPCS.juno), role:esc(npcRole(NPCS.juno)), portraitCls:'p-juno', art:PORTRAITS.juno, body: LANG === 'de' ? bodyDe : bodyEn,
+    note:L('Gate: Drowned Docks, east of Pier 9 (▤ at grid 184,61).', 'Tor: Ersoffene Docks, östlich von Pier 9 (▤ bei Raster 184,61).'),
+    choices:[{ label:L('TAKE THE CHIT', 'CHIT ANNEHMEN'), cls:'primary', action: closeOverlay }] });
+}
+function interactRosenGate() {
+  const rf = rosenFlags();
+  if (rf.open) return;
+  if (!rf.pass) {
+    const bodyEn = `<p class="big">A brass plate under the neon: <span class="amber">ROSEN ASSOCIATION — EMPATHY IS A LICENCE.</span></p><p>The gate does not move for strangers. Juno Kade at Helix Spire can write you a referral once a carrier relay is humming.</p>`;
+    const bodyDe = `<p class="big">Unter dem Neon sitzt ein Messingschild: <span class="amber">ROSEN-VEREINIGUNG — EMPATHIE IST EINE LIZENZ.</span></p><p>Für Fremde bewegt sich das Tor keinen Millimeter. Juno Kade im Helix-Turm schreibt dir einen Schein, sobald ein Trägerrelais brummt.</p>`;
+    openDialogue({ path:'rosen://gate', kicker:L('SEALED GATE · DROWNED DOCKS', 'VERSIEGELTES TOR · ERSOFFENE DOCKS'), name:L('ROSEN HOUSE GATE', 'TOR DES ROSEN-HAUSES'), role:L('Sector 07 · Rosen House', 'Sektor 07 · Rosen-Haus'), body: LANG === 'de' ? bodyDe : bodyEn,
+      choices:[{ label:L('STEP BACK', 'ZURÜCKTRETEN'), cls:'primary', action: closeOverlay }] });
+    return;
+  }
+  rf.open = true; saveGame(); syncRosenWorldFlags(); renderWorld(); syncHud(); renderMaps(); updatePrompt();
+  Sound.relay(); addLogL('ROSE', 'Rosen House gate unlocked. Welcome to <strong>Sector 07</strong>.', 'Tor zum Rosen-Haus entriegelt. Willkommen in <strong>Sektor 07</strong>.');
+  showToastL('ROSEN HOUSE OPEN // SECTOR 07', 'ROSEN-HAUS OFFEN // SEKTOR 07', 'good', 2600);
+}
+function interactRosenDoor() {
+  const rf = rosenFlags();
+  if (rf.prisOpen) return;
+  if (!rf.isidore) {
+    const bodyEn = `<p class="big">A narrow door with a fresh latch. Someone inside is breathing very quietly.</p><p>Isidore in the kipple room knows how the latch works.</p>`;
+    const bodyDe = `<p class="big">Eine schmale Tür mit einem frischen Riegel. Drinnen atmet jemand sehr leise.</p><p>Isidore im Kipple-Raum weiß, wie der Riegel aufgeht.</p>`;
+    openDialogue({ path:'rosen://back_room', kicker:L('SEALED ROOM · ROSEN HOUSE', 'VERSIEGELTER RAUM · ROSEN-HAUS'), name:L("PRIS'S ROOM", 'PRIS’ RAUM'), role:L('Rosen House · back hall', 'Rosen-Haus · hinterer Flur'), body: LANG === 'de' ? bodyDe : bodyEn,
+      choices:[{ label:L('STEP BACK', 'ZURÜCKTRETEN'), cls:'primary', action: closeOverlay }] });
+    return;
+  }
+  rf.prisOpen = true; saveGame(); syncRosenWorldFlags(); renderWorld(); syncHud(); renderMaps(); updatePrompt();
+  Sound.blip(640, .05); addLogL('ROSE', 'The back-room latch clicks open.', 'Der Riegel des Hinterraums klickt auf.');
+  showToastL('BACK ROOM OPEN // PRIS', 'HINTERRAUM OFFEN // PRIS', 'good', 2400);
+}
+function talkEldon() {
+  const rf = rosenFlags();
+  if (!rf.eldon) {
+    rf.eldon = true; saveDirty = true;
+    addLogL('ROSE', 'Eldon Rosen received you at the Rosen Association.', 'Eldon Rosen hat dich in der Rosen-Vereinigung empfangen.');
+  }
+  const bodyEn = `<p class="big">"You're a long way from the laundromat, courier."</p>
+    <p>Yes, this is the old Rosen House. The Association used to test whether people were human before the city outsourced the job to paperwork. Now we mostly keep the lights on and the owl fed.</p>
+    <p>Rachael runs the Voigt-Kampff room on the left. Luba is warming up her aria on the right. Down the hall, Isidore sweeps up kipple and pretends he's not hiding someone in the back room.</p>
+    <p class="dim">If you're here for answers, start with Rachael. Or ask me how the empathy test works.</p>`;
+  const bodyDe = `<p class="big">„Du bist ganz schön weit weg von der Wäscherei, Kurier.“</p>
+    <p>Ja, das ist das alte Rosen-Haus. Früher hat die Vereinigung hier geprüft, ob jemand noch ein Mensch ist, bevor die Stadt diese Aufgabe an die Bürokratie abgegeben hat. Heute halten wir vor allem die Lichter an und die Eule bei Laune.</p>
+    <p>Rachael leitet den Voigt-Kampff-Raum links. Luba stimmt sich rechts auf ihre Arie ein. Unten im Flur fegt Isidore Kipple zusammen und tut so, als würde er niemanden im Hinterzimmer verstecken.</p>
+    <p class="dim">Wenn du wegen Antworten hier bist, fang bei Rachael an. Oder frag mich, wie der Empathietest funktioniert.</p>`;
+  openDialogue({ path:'rosen://eldon', kicker:L('ROSEN ASSOCIATION · RECEPTION', 'ROSEN-VEREINIGUNG · EMPFANG'), name:npcName(NPCS.eldon), role:esc(npcRole(NPCS.eldon)), portraitCls:'p-eldon', art:PORTRAITS.eldon, body: LANG === 'de' ? bodyDe : bodyEn,
+    choices:[
+      { label:L('ASK: HOW DOES THE TEST WORK?', 'FRAGEN: WIE FUNKTIONIERT DER TEST?'), action: talkEldonMore },
+      { label:L('LEAVE', 'GEHEN'), cls:'primary', action: closeOverlay },
+    ] });
+}
+function talkEldonMore() {
+  const bodyEn = `<p class="big">"A needle, a list of questions, and a very polite lie."</p>
+    <p>The Voigt-Kampff scale measures involuntary empathy. Show a suspect a dying animal or a crying child and watch the pupils. A human flinches. A Nexus-6 can mimic everything except the flinch.</p>
+    <p class="dim">Rachael will run you through it herself. She's better at it than I am, and we both know why.</p>`;
+  const bodyDe = `<p class="big">„Eine Nadel, eine Liste von Fragen und eine sehr höfliche Lüge.“</p>
+    <p>Die Voigt-Kampff-Skala misst unfreiwillige Empathie. Zeig einem Verdächtigen ein sterbendes Tier oder ein weinendes Kind und beobachte die Pupillen. Ein Mensch zuckt zusammen. Ein Nexus-6 kann alles nachahmen, nur nicht dieses Zucken.</p>
+    <p class="dim">Rachael führt dich selbst durch den Test. Sie ist besser darin als ich, und wir wissen beide, warum.</p>`;
+  openDialogue({ path:'rosen://eldon', kicker:L('ROSEN ASSOCIATION · OFF THE RECORD', 'ROSEN-VEREINIGUNG · INOFFIZIELL'), name:npcName(NPCS.eldon), role:esc(npcRole(NPCS.eldon)), portraitCls:'p-eldon', art:PORTRAITS.eldon, body: LANG === 'de' ? bodyDe : bodyEn,
+    choices:[{ label:L('BACK', 'ZURÜCK'), action: talkEldon }, { label:L('LEAVE', 'GEHEN'), cls:'primary', action: closeOverlay }] });
+}
+function talkRachael() {
+  const rf = rosenFlags();
+  if (rf.rachael) {
+    const bodyEn = `<p class="big">"The needle still works, courier. It just doesn't tell you what you want to hear."</p><p>Rachael taps the empty card on the table. The owl clicks its beak once, very softly.</p>`;
+    const bodyDe = `<p class="big">„Die Nadel funktioniert noch, Kurier. Sie sagt dir nur nicht, was du hören willst.“</p><p>Rachael tippt auf die leere Karte auf dem Tisch. Die Eule klappt einmal ganz leise mit dem Schnabel.</p>`;
+    openDialogue({ path:'rosen://rachael', kicker:L('VOIGT-KAMPFF ROOM · ROSEN HOUSE', 'VOIGT-KAMPFF-RAUM · ROSEN-HAUS'), name:npcName(NPCS.rachael), role:esc(npcRole(NPCS.rachael)), portraitCls:'p-rachael', art:PORTRAITS.rachael, body: LANG === 'de' ? bodyDe : bodyEn,
+      choices:[{ label:L('LEAVE', 'GEHEN'), cls:'primary', action: closeOverlay }] });
+    return;
+  }
+  const bodyEn = `<p class="big">"You look like someone carrying a badge without a precinct."</p>
+    <p>Sit down, courier. The owl used to be real; now it's a very good copy. The Association still tests empathy here — the Voigt-Kampff scale. Six questions, one needle.</p>
+    <p class="dim">Do you want the owl, or the tortoise?</p>`;
+  const bodyDe = `<p class="big">„Du siehst aus, als trügst du ein Abzeichen ohne Revier.“</p>
+    <p>Setz dich, Kurier. Die Eule war mal echt; jetzt ist sie eine sehr gute Kopie. Die Vereinigung testet hier noch immer Empathie — mit der Voigt-Kampff-Skala. Sechs Fragen, eine Nadel.</p>
+    <p class="dim">Willst du die Eule oder die Schildkröte?</p>`;
+  openDialogue({ path:'rosen://rachael', kicker:L('VOIGT-KAMPFF ROOM · ROSEN HOUSE', 'VOIGT-KAMPFF-RAUM · ROSEN-HAUS'), name:npcName(NPCS.rachael), role:esc(npcRole(NPCS.rachael)), portraitCls:'p-rachael', art:PORTRAITS.rachael, body: LANG === 'de' ? bodyDe : bodyEn,
+    choices:[
+      { label:L('ASK ABOUT THE OWL', 'NACH DER EULE FRAGEN'), action: () => rachaelTest('owl') },
+      { label:L('ASK ABOUT THE TORTOISE', 'NACH DER SCHILDKRÖTE FRAGEN'), action: () => rachaelTest('tortoise') },
+      { label:L('LEAVE', 'GEHEN'), cls:'primary', action: closeOverlay },
+    ] });
+}
+function rachaelTest(kind) {
+  const owl = kind === 'owl';
+  const sceneEn = owl
+    ? `The owl turns its head without blinking. Rachael folds her hands. "A stranger sits alone in an empty apartment. A neighbor they barely know is crying behind the wall — sprained wrist, no credit for a clinic. What do you do?"`
+    : `The tortoise lies on its back on the desk, legs paddling at the air. Rachael watches the needle. "You could turn it over in two seconds. Nobody would ever know. What do you do?"`;
+  const sceneDe = owl
+    ? `Die Eule dreht den Kopf, ohne zu blinzeln. Rachael faltet die Hände. „Ein Fremder sitzt allein in einer leeren Wohnung. Hinter der Wand weint eine Nachbarin, die er kaum kennt — verstauchtes Handgelenk, kein Geld für die Klinik. Was tust du?“`
+    : `Die Schildkröte liegt auf dem Rücken auf dem Tisch und strampelt mit den Beinen. Rachael beobachtet die Nadel. „Du könntest sie in zwei Sekunden umdrehen. Niemand würde es je erfahren. Was tust du?“`;
+  const bodyEn = `<p class="big">${owl ? 'The owl clicks its beak once.' : 'The tortoise is heavier than it looks.'}</p><p>${sceneEn}</p>`;
+  const bodyDe = `<p class="big">${owl ? 'Die Eule klappt einmal mit dem Schnabel.' : 'Die Schildkröte ist schwerer, als sie aussieht.'}</p><p>${sceneDe}</p>`;
+  openDialogue({ path:'rosen://voigt_kampff', kicker:L(`${owl ? 'OWL' : 'TORTOISE'} · QUESTION 03`, `${owl ? 'EULE' : 'SCHILDKRÖTE'} · FRAGE 03`), name:npcName(NPCS.rachael), role:esc(npcRole(NPCS.rachael)), portraitCls:'p-rachael', art:PORTRAITS.rachael, body: LANG === 'de' ? bodyDe : bodyEn,
+    choices:[
+      { label:L('HELP THE NEIGHBOR', 'DER NACHBARIN HELFEN'), action: () => finishRachael(owl ? 1 : 1) },
+      { label:L('LOOK AWAY', 'WEGSEHEN'), action: () => finishRachael(0) },
+    ] });
+}
+function finishRachael(mercy) {
+  const rf = rosenFlags();
+  rf.rachael = true; rf.test = (rf.test || 0) + 1; rf.mercy = (rf.mercy || 0) + (mercy ? 1 : 0);
+  S.credits += 25; saveDirty = true; saveGame(); syncHud();
+  addLogL('ROSE', `Voigt-Kampff result: <strong>${mercy ? 'EMPATHY POSITIVE' : 'INCONCLUSIVE'}</strong>. Fee paid <strong>+25c</strong>.`,
+                   `Voigt-Kampff-Ergebnis: <strong>${mercy ? 'EMPATHIE POSITIV' : 'UNSCHLÜSSIG'}</strong>. Honorar bezahlt <strong>+25c</strong>.`);
+  showToastL(`VOIGT-KAMPFF // ${mercy ? 'EMPATHY +' : 'INCONCLUSIVE'} · +25c`, `VOIGT-KAMPFF // ${mercy ? 'EMPATHIE +' : 'UNSCHLÜSSIG'} · +25c`, 'good', 2600);
+  const bodyEn = mercy
+    ? `<p class="big">The needle barely trembles. "Good," Rachael says, half smiling. "You might still be human."</p><p>She slides a twenty-five-credit chip across the table.</p>`
+    : `<p class="big">The needle jumps. Rachael writes a number on a card without looking up. "What a fascinating result."</p><p>Her voice stays clinical the whole time. She still pays your consultation fee.</p>`;
+  const bodyDe = mercy
+    ? `<p class="big">Die Nadel zittert kaum. „Gut“, sagt Rachael mit einem halben Lächeln. „Vielleicht bist du noch menschlich.“</p><p>Sie schiebt dir einen Chip im Wert von fünfundzwanzig Credits über den Tisch.</p>`
+    : `<p class="big">Die Nadel schlägt aus. Rachael schreibt eine Zahl auf eine Karte, ohne aufzusehen. „Was für ein faszinierendes Ergebnis.“</p><p>Ihre Stimme bleibt die ganze Zeit klinisch. Dein Beratungshonorar zahlt sie trotzdem.</p>`;
+  openDialogue({ path:'rosen://rachael', kicker:L('VOIGT-KAMPFF COMPLETE', 'VOIGT-KAMPFF ABGESCHLOSSEN'), name:npcName(NPCS.rachael), role:esc(npcRole(NPCS.rachael)), portraitCls:'p-rachael', art:PORTRAITS.rachael, body: LANG === 'de' ? bodyDe : bodyEn,
+    note:L('<strong class="amber">+25 CREDITS</strong> · Rosen House thread archived.', '<strong class="amber">+25 CREDITS</strong> · Rosen-Haus-Spur archiviert.'),
+    choices:[{ label:L('STEP BACK', 'ZURÜCKTRETEN'), cls:'primary', action: closeOverlay }] });
+}
+function talkLuba() {
+  const rf = rosenFlags();
+  if (rf.luba) {
+    const bodyEn = `<p class="big">"Still here? Good. Listen to this one before you go."</p><p>Luba hums four bars of something old and aching. The neon in the hall flickers in time.</p>`;
+    const bodyDe = `<p class="big">„Noch hier? Gut. Hör dir das an, bevor du gehst.“</p><p>Luba summt vier Takte von etwas Altem, Schmerzlichem. Das Neon im Flur flackert im Takt.</p>`;
+    openDialogue({ path:'rosen://luba', kicker:L('OPERA ROOM · ROSEN HOUSE', 'OPERNRAUM · ROSEN-HAUS'), name:npcName(NPCS.luba), role:esc(npcRole(NPCS.luba)), portraitCls:'p-luba', art:PORTRAITS.luba, body: LANG === 'de' ? bodyDe : bodyEn,
+      choices:[{ label:L('LEAVE', 'GEHEN'), cls:'primary', action: closeOverlay }] });
+    return;
+  }
+  const bodyEn = `<p class="big">"You crossed the whole city for the Rosen House and ended up in front of an opera singer."</p>
+    <p>Don't look so surprised, courier. The Association likes its copies artistic. Luba Luft, soprano. I'm rehearsing for a house that tore up the stage.</p>
+    <p class="dim">Do you want the aria, or do you want to know what I am?</p>`;
+  const bodyDe = `<p class="big">„Du reist durch die ganze Stadt zum Rosen-Haus und landest vor einer Opernsängerin.“</p>
+    <p>Sieh nicht so überrascht aus, Kurier. Die Vereinigung hält ihre Kopien gern künstlerisch. Luba Luft, Sopran. Ich probe für ein Haus, das die Bühne längst abgerissen hat.</p>
+    <p class="dim">Willst du die Arie, oder willst du wissen, was ich bin?</p>`;
+  openDialogue({ path:'rosen://luba', kicker:L('OPERA ROOM · ROSEN HOUSE', 'OPERNRAUM · ROSEN-HAUS'), name:npcName(NPCS.luba), role:esc(npcRole(NPCS.luba)), portraitCls:'p-luba', art:PORTRAITS.luba, body: LANG === 'de' ? bodyDe : bodyEn,
+    choices:[
+      { label:L('LISTEN TO THE ARIA', 'DIE ARIE ANHÖREN'), action: () => finishLuba('aria') },
+      { label:L('ASK WHAT SHE IS', 'FRAGEN, WAS SIE IST'), action: () => finishLuba('copy') },
+      { label:L('LEAVE', 'GEHEN'), cls:'primary', action: closeOverlay },
+    ] });
+}
+function finishLuba(kind) {
+  const rf = rosenFlags();
+  rf.luba = true; rf.mercy = (rf.mercy || 0) + (kind === 'aria' ? 1 : 0);
+  S.credits += 20; saveDirty = true; saveGame(); syncHud();
+  addLogL('ROSE', `Luba Luft — <strong>${kind === 'aria' ? 'aria heard' : 'copy confirmed'}</strong>. <strong>+20c</strong>.`,
+                   `Luba Luft — <strong>${kind === 'aria' ? 'Arie gehört' : 'Kopie bestätigt'}</strong>. <strong>+20c</strong>.`);
+  showToastL('LUBA LUFT // VOICE ARCHIVED · +20c', 'LUBA LUFT // STIMME ARCHIVIERT · +20c', 'good', 2400);
+  const bodyEn = kind === 'aria'
+    ? `<p class="big">She opens her mouth and the room gets smaller.</p><p>The aria is from an opera nobody in Vesper-9 remembers premiering. When the last note fades, Luba holds out one hand.</p><p class="dim">"For the review, courier."</p>`
+    : `<p class="big">"A very expensive copy," Luba says without blinking. "And a better singer than the original."</p><p>She pays for your discretion with a neat twenty-credit chip.</p>`;
+  const bodyDe = kind === 'aria'
+    ? `<p class="big">Sie öffnet den Mund, und der Raum wird kleiner.</p><p>Die Arie stammt aus einer Oper, an deren Premiere sich in Vesper-9 niemand mehr erinnert. Als der letzte Ton verklingt, hält Luba dir eine Hand hin.</p><p class="dim">„Für die Kritik, Kurier.“</p>`
+    : `<p class="big">„Eine sehr teure Kopie“, sagt Luba, ohne zu blinzeln. „Und eine bessere Sängerin als das Original.“</p><p>Für dein Stillschweigen zahlt sie dir einen ordentlichen Chip im Wert von zwanzig Credits.</p>`;
+  openDialogue({ path:'rosen://luba', kicker:L('OPERA ROOM · ROSEN HOUSE', 'OPERNRAUM · ROSEN-HAUS'), name:npcName(NPCS.luba), role:esc(npcRole(NPCS.luba)), portraitCls:'p-luba', art:PORTRAITS.luba, body: LANG === 'de' ? bodyDe : bodyEn,
+    note:L("<strong class=\"amber\">+20 CREDITS</strong> · Luba's thread archived.", '<strong class="amber">+20 CREDITS</strong> · Lubas Spur archiviert.'),
+    choices:[{ label:L('STEP BACK', 'ZURÜCKTRETEN'), cls:'primary', action: closeOverlay }] });
+}
+function talkIsidore() {
+  const rf = rosenFlags();
+  if (rf.isidore) {
+    const bodyEn = `<p class="big">"The kipple's already piling up again. That's all right. The door's open — go talk to Pris."</p><p>Isidore smiles at the back room. "She likes company, even when she pretends she doesn't."</p>`;
+    const bodyDe = `<p class="big">„Das Kipple türmt sich schon wieder. Schon gut. Die Tür ist offen — geh zu Pris.“</p><p>Isidore lächelt in Richtung Hinterraum. „Sie mag Gesellschaft, auch wenn sie so tut, als wäre es ihr egal.“</p>`;
+    openDialogue({ path:'rosen://isidore', kicker:L('KIPPLE ROOM · ROSEN HOUSE', 'KIPPLE-RAUM · ROSEN-HAUS'), name:npcName(NPCS.isidore), role:esc(npcRole(NPCS.isidore)), portraitCls:'p-isidore', art:PORTRAITS.isidore, body: LANG === 'de' ? bodyDe : bodyEn,
+      choices:[{ label:L('LEAVE', 'GEHEN'), cls:'primary', action: closeOverlay }] });
+    return;
+  }
+  const bodyEn = `<p class="big">"Please don't step on the pile by the wall. It's kipple."</p>
+    <p>The city keeps shedding things and I keep sweeping them up. When nobody's looking, it grows back faster.</p>
+    <p>You're here to see Pris, aren't you? She's in the back room, but the latch jammed while I was carrying things. Help me haul one load out and I'll open it for you.</p>`;
+  const bodyDe = `<p class="big">„Bitte tritt nicht auf den Haufen an der Wand. Das ist Kipple.“</p>
+    <p>Die Stadt wirft ständig Dinge ab, und ich fege sie wieder zusammen. Wenn niemand hinsieht, wächst es schneller nach.</p>
+    <p>Du willst zu Pris, nicht wahr? Sie ist im hinteren Raum, aber der Riegel klemmte, während ich getragen habe. Hilf mir, eine Ladung rauszutragen, dann mach ich dir auf.</p>`;
+  openDialogue({ path:'rosen://isidore', kicker:L('KIPPLE ROOM · ROSEN HOUSE', 'KIPPLE-RAUM · ROSEN-HAUS'), name:npcName(NPCS.isidore), role:esc(npcRole(NPCS.isidore)), portraitCls:'p-isidore', art:PORTRAITS.isidore, body: LANG === 'de' ? bodyDe : bodyEn,
+    choices:[
+      { label:L('HELP CARRY THE KIPPLE', 'HELFEN, DAS KIPPLE RAUSZUTRAGEN'), action: finishIsidore },
+      { label:L('LEAVE', 'GEHEN'), cls:'primary', action: closeOverlay },
+    ] });
+}
+function finishIsidore() {
+  const rf = rosenFlags();
+  rf.isidore = true; S.credits += 15; saveDirty = true; saveGame(); syncHud(); renderMaps();
+  addLogL('ROSE', 'Carried a box of kipple out for Isidore. The back-room latch is free. <strong>+15c</strong>.',
+                   'Eine Kiste Kipple für Isidore rausgetragen. Der Riegel zum Hinterraum ist frei. <strong>+15c</strong>.');
+  showToastL('BACK ROOM LATCH FREE // +15c', 'RIEGEL ZUM HINTERRAUM FREI // +15c', 'good', 2600);
+  const bodyEn = `<p class="big">You lift a box of dead radios, bottle caps, and one shoe. Isidore beams.</p><p>"You hear that? That's the city being kind. The latch is free — go on in. She gets lonely."</p>`;
+  const bodyDe = `<p class="big">Du hebst eine Kiste voller toter Radios, Kronkorken und einem einzelnen Schuh. Isidore strahlt.</p><p>„Hörst du das? Das ist die Stadt, die mal nett ist. Der Riegel ist frei — geh ruhig rein. Sie ist einsam.“</p>`;
+  openDialogue({ path:'rosen://isidore', kicker:L('KIPPLE ROOM · ROSEN HOUSE', 'KIPPLE-RAUM · ROSEN-HAUS'), name:npcName(NPCS.isidore), role:esc(npcRole(NPCS.isidore)), portraitCls:'p-isidore', art:PORTRAITS.isidore, body: LANG === 'de' ? bodyDe : bodyEn,
+    note:L('<strong class="amber">+15 CREDITS</strong> · Back-room door latch unlocked.', '<strong class="amber">+15 CREDITS</strong> · Riegel der Hinterraumtür entriegelt.'),
+    choices:[{ label:L('STEP BACK', 'ZURÜCKTRETEN'), cls:'primary', action: closeOverlay }] });
+}
+function talkPris() {
+  const rf = rosenFlags();
+  if (rf.pris) {
+    const bodyEn = `<p class="big">"Still not afraid of me? Then sit down. The rain is better company than most people in this city."</p>`;
+    const bodyDe = `<p class="big">„Immer noch keine Angst vor mir? Dann setz dich. Der Regen ist bessere Gesellschaft als die meisten Leute in dieser Stadt.“</p>`;
+    openDialogue({ path:'rosen://pris', kicker:L('BACK ROOM · ROSEN HOUSE', 'HINTERRAUM · ROSEN-HAUS'), name:npcName(NPCS.pris), role:esc(npcRole(NPCS.pris)), portraitCls:'p-pris', art:PORTRAITS.pris, body: LANG === 'de' ? bodyDe : bodyEn,
+      choices:[{ label:L('LEAVE', 'GEHEN'), cls:'primary', action: closeOverlay }] });
+    return;
+  }
+  const bodyEn = `<p class="big">"Let me guess — Isidore sent you."</p>
+    <p>Pris sits on the edge of the bed, half in the dark. "He thinks I need a doctor, a lawyer, or a friend. You're not from the Association, are you?"</p>`;
+  const bodyDe = `<p class="big">„Lass mich raten — Isidore hat dich geschickt.“</p>
+    <p>Pris sitzt auf der Bettkante, halb im Dunkeln. „Er glaubt, ich brauche einen Arzt, einen Anwalt oder einen Freund. Du bist nicht von der Vereinigung, oder?“</p>`;
+  openDialogue({ path:'rosen://pris', kicker:L('BACK ROOM · ROSEN HOUSE', 'HINTERRAUM · ROSEN-HAUS'), name:npcName(NPCS.pris), role:esc(npcRole(NPCS.pris)), portraitCls:'p-pris', art:PORTRAITS.pris, body: LANG === 'de' ? bodyDe : bodyEn,
+    choices:[
+      { label:L("I'M JUST LISTENING", 'ICH HÖRE NUR ZU'), action: () => finishPris('listen') },
+      { label:L('WHY ARE YOU HIDING?', 'WARUM VERSTECKST DU DICH?'), action: () => finishPris('hide') },
+      { label:L('LEAVE', 'GEHEN'), cls:'primary', action: closeOverlay },
+    ] });
+}
+function finishPris(kind) {
+  const rf = rosenFlags();
+  rf.pris = true; rf.mercy = (rf.mercy || 0) + (kind === 'listen' ? 1 : 0);
+  S.credits += 20; saveDirty = true; saveGame(); syncHud();
+  addLogL('ROSE', `Pris Stratton — <strong>${kind === 'listen' ? 'heard, not tested' : 'file confirmed'}</strong>. <strong>+20c</strong>.`,
+                   `Pris Stratton — <strong>${kind === 'listen' ? 'zugehört, nicht getestet' : 'Akte bestätigt'}</strong>. <strong>+20c</strong>.`);
+  showToastL('PRIS STRATTON // BACK ROOM · +20c', 'PRIS STRATTON // HINTERRAUM · +20c', 'good', 2400);
+  const bodyEn = kind === 'listen'
+    ? `<p class="big">"That's all?" Pris laughs, surprised. "No needle, no file, no verdict?"</p><p>She slips you a cracked credit chip. "For the door, courier. Tell Isidore thanks."</p>`
+    : `<p class="big">"Because the file says I'm a Nexus-6, and the file isn't wrong."</p><p>She stares at the rain-streaked wall. "But I laugh at bad jokes and I hate this rain. Tell me what a test calls that."</p><p class="dim">She presses a credit chip into your palm before you can answer.</p>`;
+  const bodyDe = kind === 'listen'
+    ? `<p class="big">„Das ist alles?“ Pris lacht überrascht. „Keine Nadel, keine Akte, kein Urteil?“</p><p>Sie schiebt dir einen angeknacksten Credit-Chip zu. „Für die Tür, Kurier. Sag Isidore danke.“</p>`
+    : `<p class="big">„Weil in der Akte steht, dass ich ein Nexus-6 bin, und die Akte hat nicht unrecht.“</p><p>Sie starrt auf die regenverschlierte Wand. „Aber ich lache über schlechte Witze und ich hasse diesen Regen. Sag mir, wie ein Test das nennt.“</p><p class="dim">Sie drückt dir einen Credit-Chip in die Handfläche, bevor du antworten kannst.</p>`;
+  openDialogue({ path:'rosen://pris', kicker:L('BACK ROOM · ROSEN HOUSE', 'HINTERRAUM · ROSEN-HAUS'), name:npcName(NPCS.pris), role:esc(npcRole(NPCS.pris)), portraitCls:'p-pris', art:PORTRAITS.pris, body: LANG === 'de' ? bodyDe : bodyEn,
+    note:L("<strong class=\"amber\">+20 CREDITS</strong> · Pris's thread archived.", '<strong class="amber">+20 CREDITS</strong> · Pris’ Spur archiviert.'),
+    choices:[{ label:L('STEP BACK', 'ZURÜCKTRETEN'), cls:'primary', action: closeOverlay }] });
 }
 function junoWhy() {
   const body = LANG === 'de' ? `<p class="big">„Weil ich geholfen habe, die Entschuldigung zu schreiben.“</p>
@@ -2335,8 +2909,8 @@ function junoWhy() {
 
 function talkMoss() {
   const npc = NPCS.moss, role = esc(npcRole(npc));
-  const body = LANG === 'de' ? `<p class="big">„Achtung, Moos. Es ist älter als die Stadtsatzung.“</p>
-    <p>Die Gärten sind auch ein Relais. Nicht die Sorte, die Helix in Rechnung stellt. Myzel unter dem Glas, Wurzeln um altes Glasfaser. Als die Relais dunkel wurden, blinzelte das Moos weiter.</p>
+  const body = LANG === 'de' ? `<p class="big">„Pass auf das Moos auf. Es ist älter als die Stadtsatzung.“</p>
+    <p>Die Gärten sind auch ein Relais. Nicht die Sorte, die Helix in Rechnung stellt. Myzel unter dem Glas, Wurzeln um alte Glasfasern. Als die Relais dunkel wurden, blinzelte das Moos weiter.</p>
     <p>Pflanzen vergessen nicht. Sie wachsen einfach um die Wunde herum. Das Saatgut-Relais steht auf dem Weg unter dem Gewächshaus. Weck es, und die Wurzeln ziehen das Rauschen aus dem Boden.</p>
     <p>Und noch was – wenn du hier eine Katze siehst, scann sie nicht. Sie trägt mehr Erinnerung mit sich als wir beide.</p>
     ${echoCount() >= 10 ? '<p class="amber">Du hast alle zehn Bänder gefunden. Spiel sie am Turm ab. Alle. Auf einmal.</p>' : ''}` : `<p class="big">"Mind the moss. It's older than the city charter."</p>
@@ -2357,7 +2931,7 @@ function talkK0() {
   const npc = NPCS.k0, role = esc(npcRole(npc));
   if (S.flags.side === 1) {
     const body = LANG === 'de' ? `<p class="big">„Oh. Du bist der Kurier. Mama sagte, du hättest ein Paket.“</p>
-      <p>Ich muss es nicht öffnen, um zu wissen, was drin ist. Sie hat sie immer für die Nachtschicht an den Docks gepackt, bevor das Wasser hochkam und die Firma unterging.</p>
+      <p>Ich muss es nicht öffnen, um zu wissen, was drin ist. Sie hat das Essen immer für die Nachtschicht an den Docks eingepackt, bevor das Wasser kam und die Firma unterging.</p>
       <p class="dim">Seine Angelschnur hängt reglos über dem Pier. Die versiegelte Dose in deiner Tasche ist noch warm.</p>` : `<p class="big">"Oh. You're the courier. Mama said you'd have a packet."</p>
       <p>I don't need to open it to know what's in it. She used to pack them for the night shift at the docks, before the water came up and the company went down.</p>
       <p class="dim">His fishing line hangs over the pier, motionless. The sealed box in your pocket is still warm.</p>`;
@@ -2401,13 +2975,13 @@ function deliverSide() {
     note:L('<strong class="amber">+40 CREDITS</strong> · Side job archived. Mama will want to hear about this — eventually.', '<strong class="amber">+40 CREDITS</strong> · Nebenjob archiviert. Mama wird irgendwann davon hören wollen.'),
     noteCls:'good', choices:[ { label:L('LEAVE HIM TO THE WATER', 'IHN DEM WASSER ÜBERLASSEN'), cls:'primary', action: closeOverlay } ] });
   evoEmit('side', {});
-  queueAutoEvolution('side_done');
+  maybeAutoEvolve('side', { id: 'k0' });
 }
 
 function talkZero() {
   const npc = NPCS.zero, role = esc(npcRole(npc));
-  const body = LANG === 'de' ? `<p class="big">„Willkommen in der Unterlinie. Bester Ort, um zuzusehen, wie eine Stadt so tut, als würde sie nicht mit Klebeband zusammenhalten.“</p>
-    <p>Zwei Geheimnisse als Gratisprobe. Eins: Die Jacks erinnern sich an dich. Berühr einen oder pulsscanne ihn – <span class="cyan">R</span> – und du kannst für immer dorthin zurückwarpen. Drück <span class="cyan">T</span>. Den Rest erledigt das Netz.</p>
+  const body = LANG === 'de' ? `<p class="big">„Willkommen in der Unterlinie. Bester Ort, um zuzusehen, wie eine Stadt so tut, als würde sie nicht bloß mit Klebeband zusammenhalten.“</p>
+    <p>Zwei Geheimnisse als Gratisprobe. Eins: Die Jacks erinnern sich an dich. Berühr einen oder scanne ihn mit dem Puls – <span class="cyan">R</span> – und du kannst jederzeit dorthin zurückwarpen. Drück <span class="cyan">T</span>. Den Rest erledigt das Netz.</p>
     <p>Zwei: Manche Räume in dieser Stadt haben keine Türen. Schau die Wand an und <span class="cyan">blink – Q</span>. Sechs Kacheln, direkt durch. Dein Körper kommt irgendwann hinterher.</p>
     <p>Zehn Echo-Bänder liegen noch da draußen. Sammle alle zehn, und der Turm spielt dir ein drittes Ende vor. Das ist kein Spoiler. Das ist ein Patch-Hinweis.</p>
     ${echoCount() >= 10 ? '<p class="mint">Du hast alle zehn Bänder. Verdammt gute Playlist. Jetzt bring den Turm zum Singen.</p>' : ''}` : `<p class="big">"Welcome to the Underline. Best place to watch a city pretend it isn't held together with tape."</p>
@@ -2421,7 +2995,7 @@ function talkZero() {
 function zeroTips() {
   const body = LANG === 'de' ? `<p class="big">„Halte den Raum im hellen Band. Das ist alles.“</p>
     <p>Wenn eine Trägerwelle wandert, raste sie im cyanfarbenen Band ein. Zwei saubere Locks, und das Relais gehört dir. Verpasst du einen, springt der Zähler zurück – keine Schande, kein Rauschen.</p>
-    <p>Wenn du in den Rauschhof kommst: Blink dich über die roten Felder, nicht durch sie. Das Turmgelände ist sicher. Das Rauschen da draußen nicht.</p>` : `<p class="big">"Hold space in the bright band. That's it."</p>
+    <p>Wenn du in den Rauschhof kommst: Bleib nicht auf den roten Feldern stehen – blink dich hinweg oder sprint hindurch. Das Turmgelände ist sicher. Das Rauschen da draußen nicht.</p>` : `<p class="big">"Hold space in the bright band. That's it."</p>
     <p>When a carrier wave starts moving, lock it inside the cyan band. Two clean locks and the relay is yours. Miss one and the counter resets — no shame, no Static.</p>
     <p>When you hit the yard: blink across the red patches, not through them. The tower compound is safe. The Static out there is not.</p>`;
   openDialogue({ path:'comms://zero', kicker:L('ZERO · FREE SAMPLE #2', 'ZERO · GRATISPROBE #2'), name:'ZERO', role:esc(npcRole(NPCS.zero)), portraitCls:'p-zero', art:PORTRAITS.zero, body,
@@ -2556,10 +3130,10 @@ function activateRelay(relay) {
     const bz = DISTRICT.bazaar.name;
     if (fresh) addLogL('NET', `Jack mapped — <strong>MAMA VOLT'S</strong> · ${esc(bz.en)} <span class="dim">(press T to warp)</span>`,
                                  `Jack eingelesen — <strong>MAMA VOLT'S</strong> · ${esc(bz.de)} <span class="dim">(T zum Warpen)</span>`);
-    addLogL('MSG', 'M. > not bad, rook. now come find me in the bazaar. bring an appetite.', 'M. > nicht übel, Rook. Jetzt komm mich im Nachtbasar besuchen. Bring Appetit mit.');
+    addLogL('MSG', 'M. > not bad, rook. now come find me in the bazaar. bring an appetite.', 'M. > nicht übel, Rook. Jetzt besuch mich im Nachtbasar. Bring Appetit mit.');
     showToastL(fresh ? "RELAY ONLINE // MAMA VOLT'S MAPPED" : 'RELAY ONLINE // SPIN CITY IS HUMMING', fresh ? "RELAIS ONLINE // MAMA VOLT'S EINGELESEN" : 'RELAIS ONLINE // SPIN CITY BRUMMT', 'good', 3200);
   } else if (relay.id === 'spire') {
-    addLogL('KEY', 'CONSENT key recovered. Meridian built WHITEOUT to make the lower city forgettable.', 'KONSENS-Schlüssel geborgen. Meridian hat WHITEOUT gebaut, damit die untere Stadt vergessenswert wird.');
+    addLogL('KEY', 'CONSENT key recovered. Meridian built WHITEOUT to make the lower city forgettable.', 'KONSENS-Schlüssel geborgen. Meridian hat WHITEOUT gebaut, damit man die untere Stadt vergisst.');
     showToastL('RELAY ONLINE // CONSENT KEY RECOVERED', 'RELAIS ONLINE // KONSENS GEBORGEN', 'good', 2800);
   } else if (relay.id === 'gardens') {
     showToastL('RELAY ONLINE // ROOT KEY RECOVERED', 'RELAIS ONLINE // WURZEL GEBORGEN', 'good', 2800);
@@ -2579,8 +3153,7 @@ function activateRelay(relay) {
   saveGame(); renderWorld(); syncHud(); renderMaps();
   saveDirty = false;
   evoEmit('relay', { id: relay.id, count });
-  if (count === 1) queueAutoEvolution('first_relay');
-  if (count === 5) queueAutoEvolution('all_relays');
+  maybeAutoEvolve('relay', { id: relay.id, count });
 }
 
 /* =========================================================================
@@ -2653,7 +3226,7 @@ function triggerEnding(kind) {
   addLogL('GRID', lines[kind].en, lines[kind].de, 'm-strong');
   saveGame(); syncHud(); showEnding(kind);
   evoEmit('ending', { kind });
-  queueAutoEvolution('ending_' + kind);
+  maybeAutoEvolve('ending', { kind });
 }
 function showEnding(kind) {
   const E = ENDINGS[kind]; if (!E) return;
@@ -2680,13 +3253,14 @@ function goTitle() {
   try { saveGame(); } catch (e) {}
   mode = 'title';
   el.app.dataset.mode = 'title'; el.app.dataset.ending = '';
-  S = freshState(); setFacing('down');
+  S = freshState(); setFacing('down'); syncRosenWorldFlags();
   logs = []; renderLog(); trails = []; heldDirs.clear(); dirOrder = [];
   blinkCD = 0; pulseCD = 0; exhausted = false; stepTimer = 0; overlay = null; pulse = null;
   seenDistricts = new Set(); lastRuntimeDistrict = null; talkCounts = {};
   el.overlay.hidden = true; el.overlayCard.innerHTML = ''; el.overlayCard.className = 'modal';
   el.title.classList.remove('is-hidden'); el.title.removeAttribute('aria-hidden');
   el.title.scrollTop = 0;
+  resetSignalArt();
   refreshTitle();
   fitViewport(); syncHud(); renderMaps(); renderWave();
   Sound.setMood('capsule');
@@ -2713,7 +3287,12 @@ function interact() {
     Sound.interact(); openVending(it.id);
   } else if (it.type === 'tower') {
     Sound.interact(); interactTower();
+  } else if (it.type === 'rosen_gate') {
+    Sound.interact(); interactRosenGate();
+  } else if (it.type === 'rosen_door') {
+    Sound.interact(); interactRosenDoor();
   }
+  showSignalArt(it.type === 'rosen_gate' ? 'interact-relay' : it.type === 'rosen_door' ? 'interact-npc' : 'interact-' + it.type);
 }
 
 /* =========================================================================
@@ -2722,17 +3301,17 @@ function interact() {
 const cmdHistory = []; let histIdx = 0;
 function helpText() {
   return (LANG === 'de'
-    ? `<strong>Befehle</strong> · <code>help</code> <code>scan</code> <code>warp &lt;jack&gt;</code> <code>status</code> <code>echoes</code> <code>map</code> <code>manual</code> <code>evolve [wunsch]</code> <code>whoami</code> <code>about</code> <code>clear</code>`
-    : `<strong>commands</strong> · <code>help</code> <code>scan</code> <code>warp &lt;jack&gt;</code> <code>status</code> <code>echoes</code> <code>map</code> <code>manual</code> <code>evolve [wish]</code> <code>whoami</code> <code>about</code> <code>clear</code>`) + `<br><span class="dim">` +
-    T('Movement is WASD/arrows · Shift sprint · Q blink · E jack · T warp · R pulse · M map · H manual · V evolve.',
-      'Bewegung: WASD/Pfeile · Shift sprinten · Q blinken · E einklinken · T warpen · R Impuls · M Karte · H Handbuch · V evolven.') + `</span>`;
+    ? `<strong>Befehle</strong> · <code>help</code> <code>scan</code> <code>warp &lt;jack&gt;</code> <code>status</code> <code>echoes</code> <code>map</code> <code>manual</code> <code>versions</code> <code>evolve [wunsch]</code> <code>new</code> <code>whoami</code> <code>about</code> <code>clear</code>`
+    : `<strong>commands</strong> · <code>help</code> <code>scan</code> <code>warp &lt;jack&gt;</code> <code>status</code> <code>echoes</code> <code>map</code> <code>manual</code> <code>versions</code> <code>evolve [wish]</code> <code>new</code> <code>whoami</code> <code>about</code> <code>clear</code>`) + `<br><span class="dim">` +
+    T('Movement is WASD/arrows · Shift sprint · Q blink · E jack · T warp · R pulse · M map · H manual · V versions · N wipe + new run.',
+      'Bewegung: WASD/Pfeile · Shift sprinten · Q blinken · E einklinken · T warpen · R Impuls · M Karte · H Handbuch · V Versionen · N alles löschen + neuer Lauf.') + `</span>`;
 }
 function executeCommand(raw) {
   const line = raw.trim(); if (!line) return;
   addLogL('CMD', '&gt; ' + esc(line), '&gt; ' + esc(line), 'm-strong');
   cmdHistory.push(line); if (cmdHistory.length > 40) cmdHistory.shift(); histIdx = cmdHistory.length;
   const parts = line.split(/\s+/); let c = parts[0].toLowerCase(); const arg = parts.slice(1).join(' ');
-  const aliases = { hilfe: 'help', helpme: 'manual', handbuch: 'manual', karte: 'map', echos: 'echoes', baender: 'echoes', werbinich: 'whoami', ueber: 'about', leer: 'clear', puls: 'scan', ping: 'scan', evo: 'evolve' };
+  const aliases = { hilfe: 'help', helpme: 'manual', handbuch: 'manual', karte: 'map', echos: 'echoes', baender: 'echoes', werbinich: 'whoami', ueber: 'about', leer: 'clear', puls: 'scan', ping: 'scan', evo: 'evolve', versionen: 'versions', neu: 'new', wipe: 'new', reset: 'new' };
   if (aliases[c]) c = aliases[c];
   Sound.blip(480, .025);
   switch (c) {
@@ -2779,17 +3358,26 @@ function executeCommand(raw) {
     }
     case 'map': el.cmd.blur(); openMap(); break;
     case 'manual': el.cmd.blur(); openManual(); break;
+    case 'versions':
+      el.cmd.blur();
+      if (typeof openVersionsModal === 'function') openVersionsModal();
+      else addLogL('CMD', 'version browser not loaded.', 'Versionsbrowser nicht geladen.');
+      break;
     case 'evolve':
       el.cmd.blur();
       if (typeof openEvolutionModal === 'function') openEvolutionModal(arg || '');
       else addLogL('CMD', 'evolution daemon not loaded.', 'Mutationsdaemon nicht geladen.');
       break;
+    case 'new': case 'wipe':
+      el.cmd.blur();
+      debugNewRun();
+      break;
     case 'whoami':
       addLogL('CMD', 'rook. courier, unlicensed. analog rig, strong grip. came out of the wall.', 'Rook. Kurier, ohne Lizenz. Analoges Rig, kräftiger Griff. Kam aus der Wand.');
       break;
     case 'about':
-      addLogL('CMD', 'HALF//LIGHT v0.9.3 — a terminal-scale open world. Seven districts, five relays, eight jacks, ten tapes, three endings, endless mutations. No dependencies.',
-                    'HALF//LIGHT v0.9.3 — eine Open World im Terminalformat. Sieben Bezirke, fünf Relais, acht Jacks, zehn Bänder, drei Enden, endlose Mutationen. Keine Abhängigkeiten.');
+      addLogL('CMD', 'HALF//LIGHT v0.9.3 — a terminal-scale open world. Eight districts, five relays, eight jacks, ten tapes, three endings, endless mutations. No dependencies.',
+                    'HALF//LIGHT v0.9.3 — eine Open World im Terminalformat. Acht Bezirke, fünf Relais, acht Jacks, zehn Bänder, drei Enden, endlose Mutationen. Keine Abhängigkeiten.');
       break;
     case 'clear': logs = []; renderLog(); break;
     case 'credits':
@@ -2823,7 +3411,7 @@ window.addEventListener('keydown', e => {
     const onButton = document.activeElement && document.activeElement.tagName === 'BUTTON';
     if (e.key === 'Enter' && !onButton) { e.preventDefault(); startGame(hasSave()); }
     else if (k === 'r' && hasSave()) { e.preventDefault(); startGame(true); }
-    else if (k === 'n' && hasSave()) { e.preventDefault(); startGame(false); }
+    else if (k === 'n') { e.preventDefault(); debugNewRun(); }
     else if (k === 'h' || e.key === '?') { e.preventDefault(); openManual(); }
     return;
   }
@@ -2847,7 +3435,8 @@ window.addEventListener('keydown', e => {
     case 'r': e.preventDefault(); triggerScan(); break;
     case 'm': e.preventDefault(); openMap(); break;
     case 'h': e.preventDefault(); openManual(); break;
-    case 'v': e.preventDefault(); if (!overlay) openEvolutionModal(); break;
+    case 'v': e.preventDefault(); if (!overlay) openVersionsModal(); break;
+    case 'n': e.preventDefault(); debugNewRun(); break;
     case 'escape': releaseCmd(); break;
   }
 });
@@ -2868,7 +3457,7 @@ el.cmdForm.addEventListener('submit', e => {
   if (val.trim()) executeCommand(val);
   // keep focus for rapid terminal commands
 });
-el.cmd.addEventListener('focus', () => { el.cmdHint.textContent = T('ESC TO RELEASE', 'ESC ZUM LÖSEN'); clearDirs(); });
+el.cmd.addEventListener('focus', () => { el.cmdHint.textContent = T('ESC TO RELEASE', 'ESC ZUM VERLASSEN'); clearDirs(); });
 el.cmd.addEventListener('blur', () => { el.cmdHint.textContent = T('STDOUT', 'AUSGABE'); });
 el.cmd.addEventListener('keydown', e => {
   if (e.key === 'Escape') { e.preventDefault(); releaseCmd(); return; }
@@ -2910,7 +3499,7 @@ el.vpPrompt.addEventListener('click', () => interact());
 el.log.addEventListener('click', () => { if (mode === 'play' && !overlay && document.activeElement !== el.cmd) focusCmd(); });
 el.btnSound.addEventListener('click', () => { toggleSound(); el.btnSound.blur(); });
 el.btnLang.addEventListener('click', () => { el.btnLang.blur(); setLang(LANG === 'de' ? 'en' : 'de'); });
-el.btnEvolve.addEventListener('click', () => { el.btnEvolve.blur(); if (mode === 'play' && !overlay) openEvolutionModal(); });
+el.btnEvolve.addEventListener('click', () => { el.btnEvolve.blur(); if (mode === 'play' && !overlay) openVersionsModal(); });
 if (el.titleLang) el.titleLang.addEventListener('click', () => { el.titleLang.blur(); setLang(LANG === 'de' ? 'en' : 'de'); });
 el.btnMap.addEventListener('click', () => { el.btnMap.blur(); if (mode === 'play' && !overlay) openMap(); });
 el.btnHelp.addEventListener('click', () => { el.btnHelp.blur(); if (!overlay && (mode === 'play' || mode === 'title')) openManual(); });
@@ -2948,14 +3537,47 @@ el.tScan.addEventListener('pointerdown', e => { e.preventDefault(); triggerScan(
 /* =========================================================================
    20 · SELF-MODIFICATION CLIENT + EXTENSION API
    ========================================================================= */
+const AUTO_STORAGE_KEY = 'halflight.autoevo.v1';
+function defaultAutoState() {
+  return { cooldownUntil: 0, lastEvolveAt: 0, lastQuestionAt: 0, pending: null, rolls: 0, accepted: 0, declined: 0 };
+}
+function loadAutoState() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(AUTO_STORAGE_KEY) || 'null');
+    if (!raw || typeof raw !== 'object') return defaultAutoState();
+    const base = defaultAutoState();
+    return {
+      cooldownUntil: Number(raw.cooldownUntil) || 0,
+      lastEvolveAt: Number(raw.lastEvolveAt) || 0,
+      lastQuestionAt: Number(raw.lastQuestionAt) || 0,
+      rolls: Number(raw.rolls) || 0,
+      accepted: Number(raw.accepted) || 0,
+      declined: Number(raw.declined) || 0,
+      pending: raw.pending && typeof raw.pending === 'object' && typeof raw.pending.kind === 'string' ? raw.pending : null,
+    };
+  } catch (e) { return defaultAutoState(); }
+}
 const EVO = {
   manifest: (typeof window.__HL_EVOLUTION === 'object' && window.__HL_EVOLUTION) || null,
-  version: 0, autoOn: true, pending: [], flushTimer: null, busy: false, run: null,
+  version: 0, autoOn: true, autoState: defaultAutoState(), autoRng: Math.random, autoQuestionTimer: 0,
+  busy: false, run: null,
   history: [], online: null, status: null, offlineNoticed: false,
 };
 EVO.version = Math.max(0, Number(EVO.manifest && EVO.manifest.version) || 0);
+EVO.autoState = loadAutoState();
 try { EVO.autoOn = localStorage.getItem('hl.evoAuto') !== '0'; } catch (e) {}
 if (EVO.manifest && Array.isArray(EVO.manifest.lineage)) EVO.history = EVO.manifest.lineage.slice();
+function saveAutoState() { try { localStorage.setItem(AUTO_STORAGE_KEY, JSON.stringify(EVO.autoState)); } catch (e) {} }
+function setAutoOn(on) {
+  EVO.autoOn = !!on;
+  try { localStorage.setItem('hl.evoAuto', EVO.autoOn ? '1' : '0'); } catch (e) {}
+  if (!EVO.autoOn && EVO.autoState) {
+    EVO.autoState.pending = null;
+    cancelPendingEvolution();
+    saveAutoState();
+  }
+  return EVO.autoOn;
+}
 const EVO_LISTENERS = new Map();
 function evoOn(evt, fn) {
   if (typeof fn !== 'function') return () => {};
@@ -2970,6 +3592,10 @@ function evoEmit(evt, data) {
   for (const fn of [...set]) { try { fn(data); } catch (e) { console.error('[EVO listener ' + evt + ']', e); } }
 }
 function evoLineLabel(v = EVO.version) { return v > 0 ? '_v' + v : T('seed', 'Seed'); }
+function evoNextVersion() {
+  const srv = EVO.status && Number.isInteger(EVO.status.nextVersion) ? EVO.status.nextVersion : 0;
+  return Math.max(EVO.version + 1, srv, 1);
+}
 function evoSummaryOf(h) { if (!h) return { en: '', de: '' }; if (h.summary) return { en: h.summary.en || h.summary.de || '', de: h.summary.de || h.summary.en || '' }; return { en: h.summary_en || h.summary_de || '', de: h.summary_de || h.summary_en || '' }; }
 function evoSummaryLine(h) { const s = evoSummaryOf(h); return LANG === 'de' ? (s.de || s.en) : (s.en || s.de); }
 function evoApiRoot() {
@@ -3019,10 +3645,16 @@ function evoTriggerBrief(trigger) {
     first_relay: ['The first carrier relay just came online. A spark of returning power should visibly and unmistakably rewrite something about the city.', 'Das erste Trägerrelais ist gerade online gegangen. Ein Funke zurückkehrender Macht soll sichtbar und unverkennbar etwas an der Stadt umschreiben.'],
     all_relays: ['All five carrier relays are now online. The grid is overcharged; push the city into a bigger, stranger regime and make the new rule felt immediately.', 'Alle fünf Trägerrelais sind jetzt online. Das Netz ist überladen; treib die Stadt in einen größeren, seltsameren Zustand und lass die neue Regel sofort spürbar werden.'],
     side_done: ['The courier delivered Mama Volt\'s warm noodles to K-0 on Pier 9. Honour this small human kindness with something warm, tender or uncannily gentle.', 'Der Kurier hat Mama Volts warme Nudeln zu K-0 an Pier 9 gebracht. Ehre diese kleine menschliche Güte mit etwas Warmem, Zartem oder unheimlich Sanftem.'],
-    all_tapes: ['All ten echo tapes are recovered. Memory is flooding Vesper-9; let it bleed into the presentation and reward the archive.', 'Alle zehn Echo-Bänder sind geborgen. Erinnerung flutet Vesper-9; lass sie in die Darstellung bluten und belohne das Archiv.'],
+    all_tapes: ['All ten echo tapes are recovered. Memory is flooding Vesper-9; let it bleed into the presentation and reward the archive.', 'Alle zehn Echo-Bänder sind geborgen. Erinnerung flutet Vesper-9; lass sie in die Darstellung einsickern und belohne das Archiv.'],
     ending_open: ['The player chose OPEN FEED: the city broadcasts everything raw and remembers itself. Rewrite reality as a loud, awakened afterglow of that choice, while keeping the world explorable.', 'Die Spielerin hat OFFENEN KANAL gewählt: Die Stadt sendet alles roh und erinnert sich selbst. Schreib die Realität als lautes, erwachtes Nachglühen dieser Wahl um und halte die Welt bespielbar.'],
     ending_deal: ['The player took Meridian\'s deal: the city went quiet, clean and profitable. Rewrite reality as a beautiful, unsettling, sterile afterglow of that choice, while keeping the world explorable.', 'Die Spielerin hat Meridians Deal angenommen: Die Stadt wurde still, sauber und profitabel. Schreib die Realität als schönes, verstörendes, steriles Nachglühen dieser Wahl um und halte die Welt bespielbar.'],
     ending_true: ['The player played all ten tapes: Vesper-9 is half dark, half blazing, wholly awake. Rewrite reality as a singing, flickering afterglow of that choice, while keeping the world explorable.', 'Die Spielerin hat alle zehn Bänder gespielt: Vesper-9 ist halb dunkel, halb lodernd, ganz wach. Schreib die Realität als singendes, flackerndes Nachglühen dieser Wahl um und halte die Welt bespielbar.'],
+    auto_relay: ['A random pulse answered the player switching on a carrier relay. Make the grid visibly answer that touch — a player-facing consequence tied to the relay.', 'Ein Zufallsimpuls hat auf das Aktivieren eines Trägerrelais reagiert. Lass das Netz diese Berührung sichtbar beantworten – mit einer Folge, die den Spieler direkt betrifft und an das Relais gebunden ist.'],
+    auto_echo: ['A random pulse answered the player recovering an echo tape. Let the recovered memory bleed into the city and speak back to the player.', 'Ein Zufallsimpuls hat auf ein geborgenes Echo-Band reagiert. Lass die Erinnerung in die Stadt einsickern und zum Spieler zurück sprechen.'],
+    auto_side: ['A random pulse answered the player completing a side job. Reward the small human kindness with a warm, targeted shift in the city.', 'Ein Zufallsimpuls hat auf einen abgeschlossenen Nebenjob reagiert. Belohne die kleine menschliche Geste mit einer warmen Veränderung, die sich an den Spieler richtet.'],
+    auto_dialogue: ['A random pulse answered a conversation the player just had. Turn the name or idea from that exchange into a visible change aimed at the player.', 'Ein Zufallsimpuls antwortete auf ein Gespräch des Spielers. Verwandle den Namen oder Gedanken aus diesem Austausch in eine sichtbare, auf den Spieler gerichtete Veränderung.'],
+    auto_district: ['A random pulse answered the player entering a district. Let that place notice the player and mutate in a way that speaks to where they stand.', 'Ein Zufallsimpuls hat auf das Betreten eines Bezirks reagiert. Lass diesen Ort den Spieler bemerken und sich so verändern, dass die Veränderung zu seinem Standort passt.'],
+    auto_ending: ['A random pulse answered the player reaching an ending. Rewrite the afterglow around that choice while keeping the city explorable.', 'Ein Zufallsimpuls hat auf das Ende des Spielers reagiert. Schreib das Nachglühen um diese Wahl herum neu und halte die Stadt bespielbar.'],
   };
   const b = briefs[trigger] || ['The city glitches and asks to be rewritten in a new image.', 'Die Stadt glitcht und bittet darum, in einem neuen Bild umgeschrieben zu werden.'];
   return LANG === 'de' ? b[1] : b[0];
@@ -3034,8 +3666,8 @@ function buildMutationPrompt(trigger, directive = '') {
     : 'none yet (this is the first mutation)';
   const dir = String(directive || '').trim();
   return [
-    'MUTATION REQUEST // ' + trigger + ' (' + (trigger === 'manual' ? 'manual' : 'milestone') + ')',
-    'HALF//LIGHT v0.9.3 — self-modifying terminal open world. Current build: ' + evoLineLabel() + '. Next build: _v' + (EVO.version + 1) + '/index.html, cumulative over earlier mutations, with the saved player state resumed.',
+    'MUTATION REQUEST // ' + trigger + ' (' + (trigger === 'manual' ? 'manual' : (String(trigger).startsWith('auto_') ? 'random auto-pulse' : 'milestone')) + ')',
+    'HALF//LIGHT v0.9.3 — self-modifying terminal open world. Current build: ' + evoLineLabel() + '. Next build: _v' + evoNextVersion() + '/index.html, cumulative over earlier mutations, with the saved player state resumed.',
     'Language: ' + (LANG === 'de' ? 'German (Deutsch) — summary_de and ticker_de must be idiomatic German; visible text added by the mutation must respect window.HALF_LIGHT_EVO.lang via pick(en, de).' : 'English — summary_en and ticker_en in English; visible text added by the mutation must respect window.HALF_LIGHT_EVO.lang via pick(en, de).'),
     'Player state: district ' + snap.district + '; ' + snap.relays + '/5 relays online; ' + snap.echoes + '/10 echo tapes; side job ' + snap.side + '/2; ending ' + snap.ending + '; credits ' + snap.credits + '; integrity ' + snap.integrity + '; elapsed ' + snap.elapsed + 's.',
     'Trigger brief: ' + evoTriggerBrief(trigger),
@@ -3055,44 +3687,141 @@ function evoOfflineNotice() {
   showToastL('EVO DAEMON OFFLINE // node server.mjs', 'EVO-DAEMON OFFLINE // node server.mjs', 'warn', 3200);
   evoEmit('evolutionUnavailable', {});
 }
-function queueAutoEvolution(trigger) {
-  if (mode !== 'play' || !EVO.autoOn || location.protocol === 'file:') return;
-  if (S.flags.evoAuto && S.flags.evoAuto[trigger]) return;
-  if (EVO.pending.includes(trigger)) return;
-  EVO.pending.push(trigger);
-  evoEmit('milestone', { trigger });
-  clearTimeout(EVO.flushTimer);
-  EVO.flushTimer = setTimeout(flushAutoEvolution, 900);
+const AUTO_CHANCE = { relay: 0.32, echo: 0.24, side: 0.50, dialogue: 0.16, district: 0.09, ending: 0.55 };
+const AUTO_MIN_GAP_MS = 120000;
+function maybeAutoEvolve(kind, info = {}) {
+  if (mode !== 'play' || !EVO.autoOn || location.protocol === 'file:' || EVO.busy || EVO.run) return false;
+  const st = EVO.autoState, now = Date.now();
+  if (st.pending) return false;
+  if (overlay && overlay.type === 'auto-question') return false;
+  if (now < (st.cooldownUntil || 0)) return false;
+  if (now - (st.lastEvolveAt || 0) < AUTO_MIN_GAP_MS) return false;
+  const chance = Object.prototype.hasOwnProperty.call(AUTO_CHANCE, kind) ? AUTO_CHANCE[kind] : 0.10;
+  if (EVO.autoRng() >= chance) return false;
+  st.pending = { kind, trigger: 'auto_' + kind, info: info || {}, at: now };
+  st.cooldownUntil = now + 30000;
+  st.lastQuestionAt = now;
+  st.rolls = (st.rolls || 0) + 1;
+  saveAutoState();
+  evoEmit('autoPrompt', { kind, trigger: st.pending.trigger });
+  scheduleAutoQuestion(260);
+  return true;
 }
 function cancelPendingEvolution() {
-  EVO.pending.length = 0;
-  if (EVO.flushTimer) { clearTimeout(EVO.flushTimer); EVO.flushTimer = null; }
+  clearTimeout(EVO.autoQuestionTimer);
+  EVO.autoQuestionTimer = 0;
 }
-async function flushAutoEvolution() {
-  EVO.flushTimer = null;
-  if (mode !== 'play' || EVO.busy || !EVO.pending.length) return;
-  if (overlay) { EVO.flushTimer = setTimeout(flushAutoEvolution, 450); return; }
-  try { EVO.status = await evoCall({ action:'status' }, 4000); EVO.online = true; }
-  catch (e) {
-    EVO.online = false;
-    EVO.pending.shift();
-    evoOfflineNotice();
-    if (EVO.pending.length) EVO.flushTimer = setTimeout(flushAutoEvolution, 700);
-    return;
+function scheduleAutoQuestion(delay = 260) {
+  clearTimeout(EVO.autoQuestionTimer);
+  EVO.autoQuestionTimer = setTimeout(openPendingAutoQuestion, delay);
+}
+function openPendingAutoQuestion() {
+  EVO.autoQuestionTimer = 0;
+  if (!EVO.autoOn) { if (EVO.autoState.pending) { EVO.autoState.pending = null; saveAutoState(); } return; }
+  const q = EVO.autoState.pending;
+  if (!q || mode !== 'play' || overlay || EVO.busy || EVO.run || location.protocol === 'file:') return;
+  openAutoQuestion(q);
+}
+function autoQuestionCopy(q) {
+  const info = q.info || {};
+  switch (q.kind) {
+    case 'relay': {
+      const r = RELAY[info.id], rn = r ? txL(r.name, LANG) : (info.id || 'relay');
+      return {
+        title: L('THE RELAY ANSWERS BACK', 'DAS RELAIS ANTWORTET'),
+        body: L(`Carrier ${info.count || 1}/5 (${rn}) just woke under your hand. The grid is listening to what you do next. Should Vesper-9 rewrite itself around this small spark?`,
+                `Träger ${info.count || 1}/5 (${rn}) ist gerade unter deiner Hand aufgewacht. Das Netz hört, was du als Nächstes tust. Soll sich Vesper-9 um diesen kleinen Funken herum neu schreiben?`),
+      };
+    }
+    case 'echo': {
+      const e = ECHOES.find(x => x.id === info.id), et = e ? txL(e.title, LANG) : (info.id || 'echo');
+      return {
+        title: L('THE TAPE IS STILL WARM', 'DAS BAND IST NOCH WARM'),
+        body: L(`Echo ${info.count || 1}/10 — “${et}” — is playing behind your eyes. Let the recovered memory leak into the city and change it?`,
+                `Echo ${info.count || 1}/10 — „${et}“ — spielt hinter deinen Augen. Soll die geborgene Erinnerung in die Stadt sickern und sie verändern?`),
+      };
+    }
+    case 'side':
+      return {
+        title: L('A SMALL WARMTH IN THE GRID', 'EINE KLEINE WÄRME IM NETZ'),
+        body: L('K-0 has the noodles and the city noticed. Do you let that small kindness rewrite something nearby?',
+                'K-0 hat die Nudeln, und die Stadt hat es bemerkt. Lässt du diese kleine Güte etwas in der Nähe verändern?'),
+      };
+    case 'dialogue': {
+      const who = info.name || L('a local', 'einen Bewohner');
+      return {
+        title: L('A NAME STAYS IN THE STATIC', 'EIN NAME BLEIBT IM RAUSCHEN'),
+        body: L(`You spoke with ${who}. The static caught the shape of the conversation. Should Vesper-9 dream it into a new layer?`,
+                `Du hast mit ${who} gesprochen. Das Rauschen hat die Form des Gesprächs behalten. Soll Vesper-9 es zu einer neuen Schicht verträumen?`),
+      };
+    }
+    case 'district': {
+      const d = DISTRICT[info.id], dn = d ? txL(d.name, LANG) : (info.id || 'district');
+      return {
+        title: L('THE STREET NOTICES YOU', 'DIE STRASSE BEMERKT DICH'),
+        body: L(`${dn} feels you standing here. Let this district answer you with a new face?`,
+                `${dn} spürt, dass du hier stehst. Soll dir dieser Bezirk mit einem neuen Gesicht antworten?`),
+      };
+    }
+    case 'ending':
+      return {
+        title: L('THE CITY HEARD YOUR ENDING', 'DIE STADT HAT DEIN ENDE GEHÖRT'),
+        body: L(`You reached the ${info.kind || 'unknown'} ending. Should the afterglow rewrite itself around that choice?`,
+                `Du hast das Ende „${info.kind || 'unbekannt'}“ erreicht. Soll sich das Nachglühen um diese Wahl herum neu schreiben?`),
+      };
+    default:
+      return { title: L('THE CITY SHIVERS', 'DIE STADT SCHAUDERT'), body: L('Something you did got the city’s attention. Let it rewrite itself?', 'Etwas, das du getan hast, hat die Aufmerksamkeit der Stadt erregt. Soll sie sich neu schreiben?') };
   }
-  if (mode !== 'play' || overlay || EVO.busy) { EVO.flushTimer = setTimeout(flushAutoEvolution, 450); return; }
-  if (EVO.status && Array.isArray(EVO.status.lineage)) EVO.history = EVO.status.lineage;
-  const trigger = EVO.pending.shift();
-  if (!S.flags.evoAuto) S.flags.evoAuto = {};
-  S.flags.evoAuto[trigger] = true; saveDirty = true;
-  try { saveGame(); } catch (e) {}
-  startEvolution(trigger, { auto: true, directive: '' });
+}
+function autoDirective(q) {
+  const info = q.info || {};
+  let act = '';
+  if (q.kind === 'relay') act = `switched on carrier relay ${info.id || '?'} (${info.count || 1}/5)`;
+  else if (q.kind === 'echo') { const e = ECHOES.find(x => x.id === info.id); act = `recovered echo tape ${info.count || 1}/10${e ? ' "' + txL(e.title, 'en') + '"' : ''}`; }
+  else if (q.kind === 'side') act = 'completed the noodle side job with K-0';
+  else if (q.kind === 'dialogue') act = `spoke with ${info.name || 'a local'}`;
+  else if (q.kind === 'district') { const d = DISTRICT[info.id]; act = `entered ${d ? d.name.en : (info.id || 'a district')}`; }
+  else if (q.kind === 'ending') act = `reached the ${info.kind || 'unknown'} ending`;
+  else act = 'did something the city noticed';
+  return `Random auto-evolution accepted by the player after they ${act}. Rewrite Vesper-9 in direct response to that moment: make the consequence visible, personal to the player, and unmistakably tied to this action.`.slice(0, 400);
+}
+function openAutoQuestion(q) {
+  const c = autoQuestionCopy(q);
+  const html = modalShell('evo://auto-ask', L('RANDOM PULSE', 'ZUFALLSIMPULS'), `<div class="evo-request evo-ask">
+    <div class="evo-kicker">${L('AUTO-EVOLVE // THE CITY ASKS', 'AUTO-EVOLVE // DIE STADT FRAGT')}</div>
+    <h2 class="evo-title">${esc(c.title)}</h2>
+    <p class="evo-lede">${esc(c.body)}</p>
+    <div class="evo-ask-meta">${L('Chance-based prompt triggered by your action', 'Zufallsimpuls ausgelöst durch deine Aktion')} · <code>${esc(q.trigger)}</code></div>
+    <div class="choices">
+      ${choiceBtn(0, L('LET IT REWRITE THE CITY', 'LASS DIE STADT SICH NEU SCHREIBEN'), 'primary')}
+      ${choiceBtn(1, L('NOT YET — KEEP THIS CITY', 'NOCH NICHT — DIESE STADT BEHALTEN'))}
+    </div>
+  </div>`);
+  openOverlay({ type:'auto-question', html, closable:false, ariaLabel:L('Auto-evolution question', 'Auto-Evolution-Frage'), handlers:[
+    () => {
+      const qq = EVO.autoState.pending || q;
+      EVO.autoState.pending = null; EVO.autoState.accepted = (EVO.autoState.accepted || 0) + 1;
+      const now = Date.now(); EVO.autoState.lastEvolveAt = now; EVO.autoState.cooldownUntil = now + 180000;
+      saveAutoState();
+      startEvolution(qq.trigger || ('auto_' + qq.kind), { auto: true, directive: autoDirective(qq) });
+    },
+    () => {
+      EVO.autoState.pending = null; EVO.autoState.declined = (EVO.autoState.declined || 0) + 1;
+      EVO.autoState.cooldownUntil = Date.now() + 60000 + Math.floor(EVO.autoRng() * 60000);
+      saveAutoState();
+      closeOverlay();
+      showToastL('THE CITY EXHALES // NOT YET', 'DIE STADT ATMET AUS // NOCH NICHT', '', 2600);
+      addLogL('EVO', 'Auto-evolution declined. The city keeps its shape for now.', 'Auto-Evolution abgelehnt. Die Stadt behält vorerst ihre Form.');
+    },
+  ] });
 }
 
 function startEvolution(trigger, opts = {}) {
   if (EVO.busy) return;
   EVO.busy = true;
   clearDirs();
+  if (EVO.autoState && EVO.autoState.pending) { EVO.autoState.pending = null; saveAutoState(); }
+  if (EVO.autoState) { const now0 = Date.now(); EVO.autoState.lastEvolveAt = now0; EVO.autoState.cooldownUntil = now0 + 180000; saveAutoState(); }
   try { saveGame(); } catch (e) {}
   const directive = String(opts.directive || '').trim().slice(0, 400);
   const auto = !!opts.auto;
@@ -3102,7 +3831,7 @@ function startEvolution(trigger, opts = {}) {
   const run = { trigger, auto, directive, prompt, snapshot, lines: [], started: performance.now(), done: false, error: null, spin: null, timer: null };
   EVO.run = run;
   const label = trigger.replace(/_/g, ' ');
-  const html = `<div class="modal-head">${winDots()}<span class="mh-path">evo://compile/${esc(trigger)}</span><span class="mh-right">${evoLineLabel()} → _v${EVO.version + 1}</span></div>
+  const html = `<div class="modal-head">${winDots()}<span class="mh-path">evo://compile/${esc(trigger)}</span><span class="mh-right">${evoLineLabel()} → _v${evoNextVersion()}</span></div>
     <div class="evo-run">
       <div class="evo-run-head"><div class="evo-title">${L('REWRITING THE CITY', 'DIE STADT WIRD NEU GESCHRIEBEN')}</div><div class="evo-progress"><span class="evo-spin"></span><span id="evo-elapsed">0.0s</span></div></div>
       <div class="evo-log" id="evo-log" aria-live="polite"></div>
@@ -3111,10 +3840,10 @@ function startEvolution(trigger, opts = {}) {
   openOverlay({ type:'evo-run', html, handlers: [], closable:false, ariaLabel:L('Self-modification in progress', 'Selbstmodifikation läuft') });
   const push = (en, de, cls = '') => { run.lines.push({ en, de, cls }); evoRefreshRun(); };
   push('&gt; socket .................. <span class="evo-ok">' + esc(evoApiUrl() || 'file:// offline') + '</span>');
-  push('&gt; trigger ................. <strong>' + esc(label) + '</strong> <span class="dim">(' + (auto ? L('automatic milestone', 'automatischer Meilenstein') : L('manual request', 'manueller Auftrag')) + ')</span>');
-  push('&gt; lineage ................. ' + evoLineLabel() + ' → <strong>_v' + (EVO.version + 1) + '</strong>');
+  push('&gt; trigger ................. <strong>' + esc(label) + '</strong> <span class="dim">(' + (auto ? L('random auto-pulse', 'zufälliger Auto-Impuls') : L('manual request', 'manueller Auftrag')) + ')</span>');
+  push('&gt; lineage ................. ' + evoLineLabel() + ' → <strong>_v' + evoNextVersion() + '</strong>');
   push('&gt; state ................... ' + snapshot.relays + '/5 ' + L('relays', 'Relais') + ' · ' + snapshot.echoes + '/10 ' + L('echoes', 'Echos') + ' · ' + snapshot.credits + 'c');
-  push('&gt; directive ............... ' + (directive ? '<strong>' + esc(directive) + '</strong>' : '<span class="dim">' + L('none — follow the milestone', 'keine – dem Meilenstein folgen') + '</span>'));
+  push('&gt; directive ............... ' + (directive ? '<strong>' + esc(directive) + '</strong>' : '<span class="dim">' + L('none — follow the prompt', 'keine – dem Impuls folgen') + '</span>'));
   push('&gt; invoking <strong>' + esc((EVO.status && EVO.status.model) || 'opencode-go/deepseek-v4.1-flash') + '</strong> ...');
   const flavor = [
     ['compressing skyline into a single request ...', 'Skyline wird zu einer einzigen Anfrage komprimiert ...'],
@@ -3132,7 +3861,7 @@ function startEvolution(trigger, opts = {}) {
   evoEmit('evolutionStart', { trigger, auto, directive });
   (async () => {
     try {
-      const data = await evoCall({ action:'evolve', trigger, lang: LANG, prompt, directive, context: snapshot }, 260000);
+      const data = await evoCall({ action:'evolve', trigger, lang: LANG, prompt, directive, context: snapshot }, 960000);
       run.done = true; if (run.spin) clearInterval(run.spin);
       const nm = data.name || 'mutation';
       const sum = LANG === 'de' ? (data.summary_de || data.summary_en || '') : (data.summary_en || data.summary_de || '');
@@ -3189,21 +3918,135 @@ function updateEvoPreview() {
   if (!ta || !pv) return;
   pv.textContent = buildMutationPrompt('manual', ta.value);
 }
+function evoHistoryHtml() {
+  return EVO.history.length
+    ? EVO.history.slice(-8).map(h => `<div class="evo-hist-row"><span>_v${h.version}</span><strong>${esc(h.name || '?')}</strong><em>${esc(evoSummaryLine(h))}</em></div>`).join('')
+    : `<div class="evo-hist-empty">${L('Seed build — no mutations yet.', 'Seed-Build – noch keine Mutationen.')}</div>`;
+}
+function evoRootUrl() {
+  const api = evoApiRoot();
+  if (api) return api;
+  const href = location.href.split('?')[0].split('#')[0];
+  return /\/_v\d+\//.test(href) ? new URL('../', href).href : new URL('./', href).href;
+}
+function evoVersionHref(v) {
+  const root = evoRootUrl();
+  if (location.protocol === 'file:') return new URL(v > 0 ? `_v${v}/index.html?evo=1` : 'index.html?evo=1', root).href;
+  return new URL(v > 0 ? `_v${v}/?evo=1` : '?evo=1', root).href;
+}
+function evoVersionDate(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return '';
+  try { return d.toLocaleString(LANG === 'de' ? 'de-DE' : 'en-GB', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }); }
+  catch (e) { return String(iso).slice(0, 16).replace('T', ' '); }
+}
+function evoTriggerLabel(trigger) {
+  const map = {
+    manual: ['manual rewrite', 'manueller Umbau'],
+    first_relay: ['milestone · first relay', 'Meilenstein · erstes Relais'],
+    all_relays: ['milestone · all relays', 'Meilenstein · alle Relais'],
+    side_done: ['milestone · side job', 'Meilenstein · Nebenjob'],
+    all_tapes: ['milestone · all tapes', 'Meilenstein · alle Bänder'],
+    ending_open: ['milestone · ending open', 'Meilenstein · Ende offen'],
+    ending_deal: ['milestone · ending deal', 'Meilenstein · Ende Deal'],
+    ending_true: ['milestone · ending true', 'Meilenstein · Ende wahr'],
+    auto_relay: ['random pulse · relay', 'Zufallsimpuls · Relais'],
+    auto_echo: ['random pulse · echo', 'Zufallsimpuls · Echo'],
+    auto_side: ['random pulse · side job', 'Zufallsimpuls · Nebenjob'],
+    auto_dialogue: ['random pulse · conversation', 'Zufallsimpuls · Gespräch'],
+    auto_district: ['random pulse · district', 'Zufallsimpuls · Bezirk'],
+    auto_ending: ['random pulse · ending', 'Zufallsimpuls · Ende'],
+  };
+  const e = map[String(trigger || '').toLowerCase()];
+  return e ? L(e[0], e[1]) : String(trigger || '—').replace(/_/g, ' ');
+}
+function evoVersionListHtml(status) {
+  const hist = (status && Array.isArray(status.lineage) ? status.lineage : (Array.isArray(EVO.history) ? EVO.history : [])).slice();
+  const rows = [{ version: 0, name: L('BASE INDEX', 'BASIS INDEX'), summary_en: '', summary_de: '', trigger: 'seed', createdAt: '' }, ...hist];
+  rows.sort((a, b) => (b.version || 0) - (a.version || 0));
+  return rows.map(h => {
+    const v = Number(h.version) || 0, cur = v === EVO.version;
+    const sum = v === 0
+      ? L('Original seed build before any mutation layers.', 'Ursprünglicher Seed-Build vor allen Mutationsschichten.')
+      : evoSummaryLine(h);
+    const meta = v === 0
+      ? L('seed · base index.html', 'Seed · Basis index.html')
+      : [evoTriggerLabel(h.trigger), evoVersionDate(h.createdAt)].filter(Boolean).join(' · ');
+    return `<div class="evo-ver${cur ? ' is-current' : ''}" data-ver="${v}">
+      <div class="evo-ver-head"><span class="evo-ver-tag">${v === 0 ? 'base' : '_v' + v}</span><strong>${esc(h.name || '?')}</strong>
+      ${cur ? `<span class="evo-ver-cur">${L('CURRENT', 'AKTIV')}</span>` : ''}
+      ${cur ? `<span class="evo-ver-open is-current">${L('LOADED', 'GELADEN')}</span>` : `<a class="evo-ver-open" data-open-ver="${v}" href="${esc(evoVersionHref(v))}">${L('OPEN ▸', 'ÖFFNEN ▸')}</a>`}</div>
+      <div class="evo-ver-sum">${esc(sum)}</div>
+      ${meta ? `<div class="evo-ver-meta">${esc(meta)}</div>` : ''}
+    </div>`;
+  }).join('');
+}
+function evoAutoLabel() { return EVO.autoOn ? L('AUTO-EVOLVE: ON', 'AUTO-EVOLVE: AN') : L('AUTO-EVOLVE: OFF', 'AUTO-EVOLVE: AUS'); }
+function evoAutoStatus() {
+  if (!EVO.autoOn) return L('OFF', 'AUS');
+  const st = EVO.autoState || {};
+  if (st.pending) return L('ON · A QUESTION IS WAITING', 'AN · EINE FRAGE WARTET');
+  const wait = Math.ceil(((st.cooldownUntil || 0) - Date.now()) / 1000);
+  if (wait > 0) return L('ON · COOLDOWN ' + wait + 's', 'AN · ABKLINGZEIT ' + wait + 's');
+  return L('ON · WATCHING YOUR NEXT MOVE', 'AN · BEOBACHTET DEINEN NÄCHSTEN SCHRITT');
+}
+function openVersionsModal() {
+  if (mode !== 'play' || overlay) return;
+  const root = evoApiRoot();
+  const html = modalShell('evo://lineage', (EVO.version ? evoLineLabel() : L('seed', 'Seed')) + ' → _v' + evoNextVersion(), `<div class="evo-request evo-versions">
+    <div class="evo-kicker">${L('CITY LINEAGE', 'STAMMBAUM DER STADT')} // <span id="evo-daemon-state">${root ? L('pinging…', 'pinge…') : 'OFFLINE'}</span></div>
+    <h2 class="evo-title">${L('VERSIONS OF VESPER-9', 'VERSIONEN VON VESPER-9')}</h2>
+    <p class="evo-lede">${L('Every rewrite is a cumulative layer. Open any existing version with your saved run, or ask the daemon to write the next one.', 'Jeder Umbau ist eine kumulative Schicht. Öffne eine bestehende Version mit deinem gespeicherten Lauf oder lass den Daemon die nächste schreiben.')}</p>
+    <div class="evo-ver-list" id="evo-ver-list">${evoVersionListHtml()}</div>
+    <div class="evo-sec">${L('AUTO-EVOLVE', 'AUTO-EVOLVE')} <span id="evo-auto-status">${esc(evoAutoStatus())}</span></div>
+    <p class="evo-auto-hint">${L('Not scheduled or guaranteed: actions can roll for a question from the city; your answer decides whether it rewrites itself. Toggle, cooldown and pending question persist in localStorage.', 'Nicht geplant und nicht garantiert: Aktionen können bewirken, dass die Stadt eine Frage stellt; deine Antwort entscheidet, ob sie sich neu schreibt. Schalter, Abklingzeit und offene Frage liegen in localStorage.')}</p>
+    <div class="choices">
+      ${choiceBtn(0, L('REWRITE THE CITY // REQUEST', 'STADT NEU SCHREIBEN // AUFTRAG'), 'primary')}
+      <button type="button" class="choice-btn evo-auto-btn" data-evo-auto="1"><span class="num">AUTO</span><span id="evo-auto-label">${evoAutoLabel()}</span><span class="arrow">▸</span></button>
+      ${choiceBtn(1, L('CLOSE', 'SCHLIESSEN'))}
+    </div>
+  </div>`);
+  openOverlay({ type:'evo-versions', html, handlers:[
+    () => { closeOverlay(); openEvolutionModal(); },
+    closeOverlay,
+  ], ariaLabel:L('City versions', 'Stadtversionen') });
+  el.overlayCard.querySelectorAll('a[data-open-ver]').forEach(a => a.addEventListener('click', () => { try { saveGame(); } catch (e) {} }));
+  const autoBtn = el.overlayCard.querySelector('[data-evo-auto]');
+  if (autoBtn) autoBtn.addEventListener('click', () => {
+    setAutoOn(!EVO.autoOn);
+    const lab = document.getElementById('evo-auto-label'); if (lab) lab.textContent = evoAutoLabel();
+    const stat = document.getElementById('evo-auto-status'); if (stat) stat.textContent = evoAutoStatus();
+  });
+  if (root) {
+    evoCall({ action:'status' }, 3000).then(st => {
+      EVO.status = st; EVO.online = true;
+      if (Array.isArray(st.lineage)) EVO.history = st.lineage.slice();
+      if (overlay && overlay.type === 'evo-versions') {
+        const n = document.getElementById('evo-daemon-state'); if (n) n.textContent = 'ONLINE · _v' + st.version + ' → _v' + st.nextVersion;
+        const head = el.overlayCard.querySelector('.mh-right'); if (head) head.textContent = (EVO.version ? evoLineLabel() : 'seed') + ' → _v' + evoNextVersion();
+        const listEl = document.getElementById('evo-ver-list'); if (listEl) listEl.innerHTML = evoVersionListHtml(st);
+        const autoStat = document.getElementById('evo-auto-status'); if (autoStat) autoStat.textContent = evoAutoStatus();
+        el.overlayCard.querySelectorAll('a[data-open-ver]').forEach(a => a.addEventListener('click', () => { try { saveGame(); } catch (e) {} }));
+      }
+    }).catch(() => {
+      EVO.online = false;
+      if (overlay && overlay.type === 'evo-versions') { const n = document.getElementById('evo-daemon-state'); if (n) n.textContent = 'OFFLINE'; }
+    });
+  }
+}
 function openEvolutionModal(preset = '') {
   if (mode !== 'play' || overlay) return;
   const root = evoApiRoot();
-  const autoText = () => EVO.autoOn ? L('AUTO-EVOLVE: ON', 'AUTO-EVOLVE: AN') : L('AUTO-EVOLVE: OFF', 'AUTO-EVOLVE: AUS');
+  const autoText = evoAutoLabel;
   const presets = [L('Make it rain neon.', 'Lass Neon regnen.'), L('Give the city a second moon.', 'Gib der Stadt einen zweiten Mond.'), L('Teach the vending machines to sing.', 'Bring den Automaten das Singen bei.')];
-  const hist = EVO.history.length
-    ? EVO.history.slice(-8).map(h => `<div class="evo-hist-row"><span>_v${h.version}</span><strong>${esc(h.name || '?')}</strong><em>${esc(evoSummaryLine(h))}</em></div>`).join('')
-    : `<div class="evo-hist-empty">${L('Seed build — no mutations yet.', 'Seed-Build – noch keine Mutationen.')}</div>`;
-  const html = modalShell('evo://request', (EVO.version ? evoLineLabel() : 'seed') + ' → _v' + (EVO.version + 1), `<div class="evo-request">
+  const html = modalShell('evo://request', (EVO.version ? evoLineLabel() : 'seed') + ' → _v' + evoNextVersion(), `<div class="evo-request">
     <div class="evo-kicker">${L('SELF-MODIFICATION DAEMON', 'SELBSTMODIFIKATIONS-DAEMON')} // <span id="evo-daemon-state">${root ? L('pinging…', 'pinge…') : 'OFFLINE'}</span></div>
     <h2 class="evo-title">${L('REWRITE THE CITY', 'SCHREIB DIE STADT NEU')}</h2>
     <p class="evo-lede">${L('Send a mutation request. The daemon adds your prompt and save state to a model call, writes the next self-contained build to <code>_vN/index.html</code>, then drops you into it with your progress intact.',
-                          'Schick einen Mutationsauftrag. Der Daemon gibt deinen Prompt und Spielstand an ein Modell weiter, schreibt den nächsten eigenständigen Build nach <code>_vN/index.html</code> und setzt dich mit deinem Fortschritt dort ab.')}</p>
+                          'Sende einen Mutationsauftrag. Der Daemon gibt deinen Prompt und Spielstand an ein Modell weiter, schreibt den nächsten eigenständigen Build nach <code>_vN/index.html</code> und setzt dich mit deinem Fortschritt dort ab.')}</p>
     <div class="evo-sec">${L('LINEAGE', 'AHNENREIHE')} <span>${esc(EVO.version ? evoLineLabel() : L('seed build', 'Seed-Build'))}</span></div>
-    <div class="evo-hist">${hist}</div>
+    <div class="evo-hist" id="evo-hist">${evoHistoryHtml()}</div>
     <label class="evo-label" for="evo-directive">${L('MUTATION DIRECTIVE (OPTIONAL)', 'MUTATIONSBEFEHL (OPTIONAL)')}</label>
     <textarea id="evo-directive" maxlength="400" rows="2" placeholder="${L('e.g. make it rain neon; teach the city to sing…', 'z. B. lass Neon regnen; bring der Stadt das Singen bei…')}">${esc(preset || '')}</textarea>
     <div class="evo-presets">${presets.map(p => `<button type="button" class="evo-preset" data-evo-preset="${esc(p)}">${esc(p)}</button>`).join('')}</div>
@@ -3224,17 +4067,23 @@ function openEvolutionModal(preset = '') {
   el.overlayCard.querySelectorAll('[data-evo-preset]').forEach(b => b.addEventListener('click', () => { if (ta) { ta.value = b.dataset.evoPreset; ta.focus(); updateEvoPreview(); } }));
   const autoBtn = el.overlayCard.querySelector('[data-evo-auto]');
   if (autoBtn) autoBtn.addEventListener('click', () => {
-    EVO.autoOn = !EVO.autoOn;
-    try { localStorage.setItem('hl.evoAuto', EVO.autoOn ? '1' : '0'); } catch (e) {}
-    const lab = document.getElementById('evo-auto-label'); if (lab) lab.textContent = autoText();
+    setAutoOn(!EVO.autoOn);
+    const lab = document.getElementById('evo-auto-label'); if (lab) lab.textContent = evoAutoLabel();
   });
   updateEvoPreview();
   if (root) {
     evoCall({ action:'status' }, 3000).then(st => {
       EVO.status = st; EVO.online = true;
-      const n = document.getElementById('evo-daemon-state'); if (n) n.textContent = 'ONLINE · _v' + st.version + ' → _v' + st.nextVersion;
+      if (Array.isArray(st.lineage)) EVO.history = st.lineage.slice();
+      if (overlay && overlay.type === 'evo-request') {
+        const n = document.getElementById('evo-daemon-state'); if (n) n.textContent = 'ONLINE · _v' + st.version + ' → _v' + st.nextVersion;
+        const head = el.overlayCard.querySelector('.mh-right');
+        if (head) head.textContent = (EVO.version ? evoLineLabel() : 'seed') + ' → _v' + evoNextVersion();
+        const histEl = document.getElementById('evo-hist'); if (histEl) histEl.innerHTML = evoHistoryHtml();
+        updateEvoPreview();
+      }
       const note = document.getElementById('evo-daemon-note');
-      if (note) note.innerHTML = `${L('Model', 'Modell')}: <code>${esc(st.model || 'opencode-go/deepseek-v4.1-flash')}</code> · ${L('a request can take 1–3 minutes; keep this tab open.', 'ein Auftrag kann 1–3 Minuten dauern; lass den Tab offen.')}`;
+      if (note) note.innerHTML = `${L('Model', 'Modell')}: <code>${esc(st.model || 'opencode-go/deepseek-v4.1-flash')}</code> · ${L('a request can take several minutes (up to 15); keep this tab open.', 'ein Auftrag kann mehrere Minuten dauern (bis zu 15); lass den Tab offen.')}`;
     }).catch(err => {
       EVO.online = false;
       const n = document.getElementById('evo-daemon-state'); if (n) n.textContent = 'OFFLINE';
@@ -3287,7 +4136,7 @@ function refreshTitle() {
   const ec = Object.keys(sv.echoes || {}).length;
   el.btnResume.dataset.resume = '1';
   el.btnResume.innerHTML = sv.flags && sv.flags.ended
-    ? `<span>[ ENTER ]</span> ${T('RESUME · FREE ROAM', 'FORTSETZEN · FREIE FAHRT')}`
+    ? `<span>[ ENTER ]</span> ${T('RESUME · FREE ROAM', 'FORTSETZEN · FREIES SPIEL')}`
     : `<span>[ ENTER ]</span> ${T('RESUME', 'FORTSETZEN')} · ${esc(dn)} · ${ec}/10 ${T('TAPES', 'BÄNDER')}`;
 }
 function applyStaticLanguage() {
@@ -3306,7 +4155,7 @@ function applyStaticLanguage() {
   }
   if (el.btnEvolve) {
     el.btnEvolve.innerHTML = EVO.version ? 'EVO <b>v' + EVO.version + '</b>' : 'EVO';
-    el.btnEvolve.title = T('Self-modification daemon (V)', 'Mutationsdaemon (V)');
+    el.btnEvolve.title = T('Versions & self-modification (V)', 'Versionen & Selbstmodifikation (V)');
   }
   if (el.btnMap) { el.btnMap.title = T('City map (M)', 'Stadtkarte (M)'); el.btnMap.textContent = T('MAP', 'KARTE'); }
   if (el.btnHelp) el.btnHelp.title = T('Field manual (H)', 'Handbuch (H)');
@@ -3325,6 +4174,7 @@ function applyStaticLanguage() {
     if (document.activeElement !== el.cmd) el.cmdHint.textContent = T('STDOUT', 'AUSGABE');
   }
   Sound.updateButton();
+  refreshSignalCard();
   evoEmit('langchange', { lang: LANG });
 }
 function setLang(lang) {
@@ -3363,18 +4213,37 @@ function resetRuntime() {
   el.cmd.value = ''; cmdHistory.length = 0; histIdx = 0;
   lastTs = performance.now();
 }
+function clearAllLocalData() {
+  try { localStorage.clear(); } catch (e) {}
+  try { sessionStorage.clear(); } catch (e) {}
+}
+function debugNewRun() {
+  clearAllLocalData();
+  cancelPendingEvolution();
+  LANG = 'en';
+  applyStaticLanguage();
+  Sound.muted = false; Sound.updateButton();
+  EVO.autoOn = true;
+  EVO.autoState = defaultAutoState();
+  EVO.autoRng = Math.random;
+  EVO.offlineNoticed = false;
+  startGame(false);
+  addLogL('SYS', 'All local data wiped. Fresh run started.', 'Alle lokalen Daten gelöscht. Neuer Lauf gestartet.');
+}
 function startGame(resume) {
   if (overlay) { overlay = null; el.overlay.hidden = true; el.overlayCard.innerHTML = ''; }
   let loaded = null;
   if (resume) loaded = loadSave();
   S = loaded ? loaded : freshState();
   if (!resume) { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
+  syncRosenWorldFlags();
   setFacing(S.player.dir);
   mode = 'play';
   el.app.dataset.mode = 'play'; el.app.dataset.ending = S.flags.ended || '';
   el.app.dataset.lang = LANG;
   el.title.classList.add('is-hidden'); el.title.setAttribute('aria-hidden', 'true');
   resetRuntime();
+  resetSignalArt();
   Sound.init();
   if (Sound.ctx) Sound.resume();
   Sound.setMood((districtAt(S.player.x, S.player.y) || { id:'capsule' }).id);
@@ -3399,6 +4268,7 @@ function startGame(resume) {
   el.viewport.focus({ preventScroll:true });
   lastTs = performance.now();
   evoEmit('start', { resume, version: EVO.version });
+  if (EVO.autoState && EVO.autoState.pending) scheduleAutoQuestion(1100);
 }
 function toggleSound() {
   if (!Sound.ctx) Sound.init();
@@ -3448,7 +4318,7 @@ function loop(ts) {
         else {
           // warnings every ~1.6s
           if (!loop._warnT) loop._warnT = 0; loop._warnT += dt;
-          if (loop._warnT > 1.6) { loop._warnT = 0; addLogL('WARN', 'STATIC BLEED — integrity falling. Keep moving or blink out.', 'RAUSCHEN — Integrität fällt. Beweg dich oder blink raus.'); Sound.error(); triggerGlitch(160); showToastL('STATIC BLEED // KEEP MOVING', 'RAUSCHEN // WEITERBEWEGEN', 'warn', 1400); }
+          if (loop._warnT > 1.6) { loop._warnT = 0; addLogL('WARN', 'STATIC BLEED — integrity falling. Keep moving or blink out.', 'RAUSCHEN — Integrität sinkt. Beweg dich oder blink hinaus.'); Sound.error(); triggerGlitch(160); showToastL('STATIC BLEED // KEEP MOVING', 'RAUSCHEN // WEITERBEWEGEN', 'warn', 1400); }
         }
       } else {
         loop._warnT = 0;
@@ -3474,8 +4344,8 @@ function loop(ts) {
    21 · DEBUG HOOKS + INITIALISATION
    ========================================================================= */
 window.__HL = {
-  get S() { return S; }, get mode() { return mode; }, get overlay() { return overlay; }, get view() { return view; }, get pulse() { return pulse; }, get evo() { return EVO; }, get lang() { return LANG; },
-  setLang, openEvolutionModal, buildMutationPrompt, announceEvolutionArrival,
+  get S() { return S; }, get mode() { return mode; }, get overlay() { return overlay; }, get view() { return view; }, get pulse() { return pulse; }, get evo() { return EVO; }, get lang() { return LANG; }, get signal() { return SIGNAL; },
+  setLang, openEvolutionModal, openVersionsModal, buildMutationPrompt, announceEvolutionArrival, debugNewRun, clearAllLocalData,
   W, H, SOL, HAZ, KIND, CH, CL, ID, DISTRICTS, NODES, RELAYS, ECHOES, NPCS, VENDING, TOWER, ENDINGS, PORTRAITS,
   activeRelayCount, echoCount, getObjective, findInteractable, isLockedEntity, entityAt,
   isWalkable(x, y) { return inb(x, y) && !SOL[ID(x, y)] && !isLockedEntity(x, y); },
@@ -3503,6 +4373,7 @@ function init() {
   S = freshState(); setFacing('down');
   Sound.muted = (() => { try { return localStorage.getItem('hl.muted') === '1'; } catch (e) { return false; } })();
   applyStaticLanguage();
+  placeStatusBar();
   Sound.updateButton();
   initMaps();
   refreshTitle();
@@ -3511,8 +4382,11 @@ function init() {
   renderMaps();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fitViewport(); renderMaps(); }).catch(() => {});
   let resizeTimer = 0;
-  window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { fitViewport(); renderMaps(); }, 80); });
-  window.addEventListener('orientationchange', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => fitViewport(), 180); });
+  window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { placeStatusBar(); fitViewport(); renderMaps(); }, 80); });
+  window.addEventListener('orientationchange', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { placeStatusBar(); fitViewport(); }, 180); });
+  const onDockChange = () => { placeStatusBar(); fitViewport(); renderMaps(); };
+  if (SIGNAL_DOCK_MQ.addEventListener) SIGNAL_DOCK_MQ.addEventListener('change', onDockChange);
+  else if (SIGNAL_DOCK_MQ.addListener) SIGNAL_DOCK_MQ.addListener(onDockChange);
   const params = new URLSearchParams(location.search);
   if (params.get('evo') === '1' && loadSave()) {
     startGame(true);
