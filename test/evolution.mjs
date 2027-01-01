@@ -149,6 +149,8 @@ try {
     assert.ok(preview.includes('Make it rain neon.'));
     assert.ok(preview.includes('Player state'));
     assert.ok(preview.includes('_v1'));
+    assert.ok(preview.includes('Narrative goal') && /quest|character|dialogue/i.test(preview), 'prompt steers mutations toward story/quests/characters');
+    assert.ok(preview.includes('css <= 5000 chars') && preview.includes('js <= 9000 chars'));
     await page.waitForFunction(() => document.getElementById('evo-daemon-state')?.textContent.includes('ONLINE'), null, { timeout: 5000 });
     await page.click('#overlay-card .choices .choice-btn.primary');
     await page.waitForTimeout(150);
@@ -248,6 +250,21 @@ try {
     assert.equal(v2.lang, 'de'); assert.ok(v2.evoBtn.includes('v2'));
     assert.ok(v2.atmo.includes('mono'));
     assert.deepEqual(v2.scripts, ['1', '2']); assert.ok(v2.cssLen > 1500, 'cumulative CSS embedded');
+
+    // Mutation API exposes derived district/counts and replays late 'start' listeners.
+    const apiProbe = await page.evaluate(async () => {
+      const evo = window.HALF_LIGHT_EVO;
+      const before = { district: evo.api.district, relays: evo.api.relays, echoes: evo.api.echoes };
+      let replayed = null;
+      const off = evo.on('start', d => { replayed = d; });
+      await new Promise(r => setTimeout(r, 180));
+      off();
+      return { before, replayed };
+    });
+    assert.equal(apiProbe.before.district, 'bazaar');
+    assert.equal(apiProbe.before.relays, 1);
+    assert.equal(apiProbe.before.echoes, 0);
+    assert.equal(apiProbe.replayed?.replay, true);
 
     assert.ok(existsSync(join(work, '_v1', 'index.html')));
     assert.ok(existsSync(join(work, '_v2', 'index.html')));

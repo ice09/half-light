@@ -39,14 +39,16 @@ The daemon is a single-file Node server with one JSON endpoint. The browser buil
 | Trigger | Fires when |
 | --- | --- |
 | `manual` | Rewrite button in the versions browser, or `evolve [wish]` — optional free-text directive (up to 400 chars in the UI) |
-| `auto_relay` | Random pulse after activating a carrier relay |
-| `auto_echo` | Random pulse after recovering an echo tape |
-| `auto_dialogue` | Random pulse after a conversation |
-| `auto_district` | Random pulse after entering a new district |
-| `auto_side` | Random pulse after completing the noodle delivery |
-| `auto_ending` | Random pulse after reaching an ending |
+| `auto_relay` | Random pulse after activating a carrier relay — prompts a new person/faction/quest consequence tied to that relay |
+| `auto_echo` | Random pulse after recovering an echo tape — prompts a clue/character/follow-up quest from the memory |
+| `auto_dialogue` | Random pulse after a conversation — prompts a follow-up lead, relationship shift or new character |
+| `auto_district` | Random pulse after entering a new district — prompts a local story hook, character or quest lead |
+| `auto_side` | Random pulse after completing the noodle delivery — prompts a follow-up involving Mama Volt, K-0 or the docks |
+| `auto_ending` | Random pulse after reaching an ending — prompts a post-ending epilogue beat or story thread |
 
-Legacy `first_relay`, `all_relays`, `side_done`, `all_tapes` and `ending_*` triggers remain recognised by the prompt builder for older manifests, but the client no longer fires them deterministically. Instead, `maybeAutoEvolve(kind, info)` rolls against per-action chances (`relay` 32%, `echo` 24%, `side` 50%, `dialogue` 16%, `district` 9%, `ending` 55%) only when auto-evolve is ON, the daemon is reachable over HTTP, no question is pending, and both a 120 s post-evolution gap and `cooldownUntil` have elapsed. A successful roll opens the localized **“The city asks…”** modal (queued behind open overlays) with two answers: accept starts `startEvolution('auto_<kind>', { auto: true, directive })` with a player-targeted directive, decline closes it and sets a 60–120 s cooldown.
+Legacy `first_relay`, `all_relays`, `side_done`, `all_tapes` and `ending_*` triggers remain recognised by the prompt builder for older manifests, but the client no longer fires them deterministically. Instead, `maybeAutoEvolve(kind, info)` rolls against per-action chances (`relay` 32%, `echo` 24%, `side` 50%, `dialogue` 16%, `district` 9%, `ending` 55%) only when auto-evolve is ON, the daemon is reachable over HTTP, no question is pending, and both a 120 s post-evolution gap and `cooldownUntil` have elapsed. A successful roll opens the localized **“The city asks…”** modal (queued behind open overlays) with two answers: accept starts `startEvolution('auto_<kind>', { auto: true, directive })` with a narrative directive tied to the player action, decline closes it and sets a 60–120 s cooldown.
+
+**Narrative-first mutation contract:** both `server.mjs` (`MUTATION_BRIEF`) and the client prompt (`buildMutationPrompt`, `evoTriggerBrief`, `autoDirective`) now explicitly require every mutation to add or advance a story element — a quest/objective, character/NPC voice, dialogue branch, rumor, faction/relationship consequence or place lore — rather than a pure weather/particle/HUD/animation layer. Prompts forbid persistent viewport HUDs, fullscreen/particle layers, continuous CSS animations and timer loops; custom quest state goes in `E.state.flags.<key>`; new limits are `css <= 5000`, `js <= 9000` and JS-only (CSS-only mutations rejected); `setInterval` and `requestAnimationFrame` are added to the forbidden JS APIs. This keeps cumulative layers lighter and steers auto-evolution toward storyline additions (portraits/visuals are optional, not the goal).
 
 All auto-evolve persistence lives in `localStorage`: `hl.evoAuto` (`'0'` disables) and `halflight.autoevo.v1` (`cooldownUntil`, `lastEvolveAt`, `lastQuestionAt`, `pending`, `rolls`, `accepted`, `declined`). Nothing is stored in the game save, and the old `flags.evoAuto` milestone map is gone. Pending questions survive reloads and reopen after the next start; the toggle stops rolls and drops a pending question. In `file://` auto-evolve is disabled.
 
@@ -63,13 +65,16 @@ HALF_LIGHT_EVO.on('relay', ({ id, count }) => { /* ... */ });
 HALF_LIGHT_EVO.pick('English text', 'Deutscher Text');
 HALF_LIGHT_EVO.log('A line in the terminal', 'EVO');
 HALF_LIGHT_EVO.toast('A transient broadcast');
-HALF_LIGHT_EVO.state;                    // live save state
+HALF_LIGHT_EVO.state;                    // live save state (relays/echoes are objects)
 HALF_LIGHT_EVO.manifest;                 // version, summary, ticker, lineage
+HALF_LIGHT_EVO.api.district;             // current district id or null
+HALF_LIGHT_EVO.api.relays;               // active relay count 0-5
+HALF_LIGHT_EVO.api.echoes;               // collected echo count 0-10
 HALF_LIGHT_EVO.api.addStyle('id', css);
 HALF_LIGHT_EVO.api.addOverlay('id', html);
 ```
 
-Events: `ready`, `start`, `step`, `district`, `relay`, `echo`, `blink`, `warp`, `scan`, `dialogue`, `interact`, `side`, `ending`, `overlay`, `langchange`, `autoPrompt`, `evolutionStart`, `evolutionError`, `evolutionUnavailable`. Extra API helpers: `HALF_LIGHT_EVO.once`, `.lang`, `.version`, `.api.removeStyle`, `.api.removeOverlay`, `.api.root`, `.api.viewport`, `.api.grid`, `.api.logEl`.
+Events: `ready`, `start`, `step`, `district`, `relay`, `echo`, `blink`, `warp`, `scan`, `dialogue`, `interact`, `side`, `ending`, `overlay`, `langchange`, `autoPrompt`, `evolutionStart`, `evolutionError`, `evolutionUnavailable`. Extra API helpers: `HALF_LIGHT_EVO.once`, `.lang`, `.version`, `.api.removeStyle`, `.api.removeOverlay`, `.api.root`, `.api.viewport`, `.api.grid`, `.api.logEl`. A `start` listener registered while already in play (for example by a mutation script on `/_vN/?evo=1`) is replayed once with `{ resume: true, replay: true }`, so mutation effects activate on resume instead of waiting for the player to leave and re-enter. Server-side validation rejects mutation JS that reads `state.district` or coerces `relays`/`echoes` with `Number()`; HUD layers inside `#viewport` must use `z-index >= 10` and stay left of `.art-dock` via `--art-dock`.
 
 ### Endpoint
 
@@ -98,6 +103,7 @@ The response includes `version`, `dir` (`_vN`), `url` (`/_vN/?evo=1`), `name`, `
 | `EVOLVE_TIMEOUT_MS` | `900000` | Model call deadline (ambitious mutations can take 10+ minutes) |
 | `EVOLVE_MAX_VERSIONS` | `999` | Cap on generated versions |
 | `EVOLVE_ROOT` | daemon folder | Alternative directory for versions and `lineage.json` |
+| `EVOLVE_DEFAULT_VERSION` | `5` | Version served at `/` (`0` serves the seed/base `index.html`); `/index.html` always serves the seed base and `/_vN/` serves a specific version |
 
 ### Auth
 
@@ -110,7 +116,7 @@ The key/account needs an active OpenCode Go entitlement; otherwise the provider 
 
 ### Guardrails
 
-Requests are size-limited and validated; model output is coerced to length limits, must compile as a function body, and is rejected if it includes closing `<style>`/`<script>` tags or forbidden APIs (`fetch`, `XMLHttpRequest`, `WebSocket`, `localStorage`, `document.cookie`, navigation, `eval`, `new Function`, …). CSS cannot reference external URLs. Invalid output gets one correction retry. Generated layers are still model-written code running in the game's origin, so run the daemon as a local tool you trust and inspect `_vN/` if you're curious.
+Requests are size-limited and validated; model output is coerced to length limits (`css` 5000, `js` 9000), must compile as a function body, requires `js` for story layers, and is rejected if it includes closing `<style>`/`<script>` tags or forbidden APIs (`fetch`, `XMLHttpRequest`, `WebSocket`, `localStorage`, `document.cookie`, navigation, `eval`, `new Function`, `setInterval`, `requestAnimationFrame`, …). CSS cannot reference external URLs. Invalid output gets one correction retry. Generated layers are still model-written code running in the game's origin, so run the daemon as a local tool you trust and inspect `_vN/` if you're curious.
 
 A live daemon run against `opencode-go/deepseek-v4.1-flash` took ~169 s for a normal mutation; a large quest-rewrite response (19.8k JSON chars, 7.3k output tokens) took ~615 s, so the default timeout is 900 s (client fetch 960 s). `opencode run` deliberately does not use `--standalone`, so requests go through the shared OpenCode background service and show up in the OpenCode console. If a background session outlives a client kill, its finished reply can still be read from the OpenCode session store.
 

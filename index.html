@@ -2144,7 +2144,7 @@ const NPCS = {
   kim:      { x:41,  y:74,  ch:'k', kind:'amb', name:{en:'OLD KIM', de:'ALTER KIM'}, role:{en:'Night porter · off shift', de:'Nachtportier · Feierabend'}, lines:[
     {en:'Machines quit at 3:07. Not slowed down. Quit. Like they remembered something better to do.',
      de:'Um 3:07 haben die Maschinen einfach aufgehört. Nicht langsamer geworden – aufgehört. Als hätten sie sich an etwas Besseres erinnert.'} ] },
-  noodle:   { x:97,  y:86,  ch:'n', kind:'amb', name:{en:'NOODLE', de:'NUDEL'}, role:{en:'Broth alchemist', de:'Brühen-Alchemist'}, lines:[
+  noodle:   { x:97,  y:86,  ch:'n', kind:'amb', name:{en:'NOODLE', de:'NUDEL'}, role:{en:'Broth alchemist', de:'Brühenkünstler'}, lines:[
     {en:"Broth's synthetic. The loneliness is free.", de:'Die Brühe ist synthetisch. Die Einsamkeit gibt es gratis dazu.'},
     {en:"Mama Volt's stall is west, past the lanterns. If she likes you, she'll insult your posture.", de:'Mama Volts Bude liegt westlich, hinter den Laternen. Wenn sie dich mag, beleidigt sie deine Haltung.'} ] },
   vex:      { x:99,  y:32,  ch:'v', kind:'amb', name:{en:'VEX', de:'VEX'}, role:{en:'Licensed courier · insufferable', de:'Lizenzierter Kurier · unerträglich'}, lines:[
@@ -2187,7 +2187,7 @@ const ECHOES = [
   { id:'e7',  x:190, y:94,  district:'docks',
     title:{en:'LOW TIDE', de:'EBBE'},
     text:{en:'K-0, maintenance channel: <span class="amber">"Found a locker with my service number on it today. Inside: a lunchbox. Inside the lunchbox: a note. \'Eat something, tin man.\' — V. I don\'t know who V. is. I kept the note anyway."</span>',
-          de:'K-0, Wartungskanal: <span class="amber">„Heute ein Schließfach mit meiner Dienstnummer gefunden. Darin: eine Brotdose. In der Brotdose: ein Zettel. ‚Iss was, Blechmann.‘ — V. Ich weiß nicht, wer V. ist. Den Zettel habe ich trotzdem behalten.“</span>'} },
+          de:'K-0, Wartungskanal: <span class="amber">„Heute habe ich ein Schließfach mit meiner Dienstnummer gefunden. Darin: eine Brotdose. In der Brotdose: ein Zettel. ‚Iss was, Blechmann.‘ — V. Ich weiß nicht, wer V. ist. Den Zettel habe ich trotzdem behalten.“</span>'} },
   { id:'e8',  x:7,   y:36,  district:'static',
     title:{en:'WEATHER REPORT', de:'WETTERBERICHT'},
     text:{en:'Emergency broadcast, looped: <span class="amber">"Tonight: acid drizzle, light static, chance of forgetting your mother\'s maiden name. Tomorrow: same. Tomorrow: same. Tomorrow:—"</span> The loop has run for nine years. Nobody noticed when it became true.',
@@ -2829,14 +2829,14 @@ function getObjective() {
     return {
       id: T('03 / CARRIER KEYS', '03 / TRÄGERSCHLÜSSEL'), title: T('RECOVER THE KEYS', 'HOL DIR DIE SCHLÜSSEL'),
       text: T(`Keys live in carrier relays. ${relayKeys(missing)} still dark — ${missing.length} left. The nearest is in ${dName(DISTRICT[nearest.district])}.`,
-              `Die Schlüssel stecken in den Trägerrelais. ${relayKeys(missing)} fehlen noch — ${missing.length} übrig. Das nächste steht in ${dName(DISTRICT[nearest.district])}.`),
+              `Die Schlüssel liegen in den Trägerrelais. Es fehlen noch ${missing.length}: ${relayKeys(missing)}. Das nächste ist in ${dName(DISTRICT[nearest.district])}.`),
       target: relayTarget(nearest.id), missing,
     };
   }
   return {
     id: T('04 / DEAD AIR', '04 / DEAD AIR'), title: T('END THE BROADCAST', 'BEENDE DIE SENDUNG'),
     text: T('Five carrier keys are live. Climb Dead Air Tower in Static Yard and switch off WHITEOUT — or decide what takes its place.',
-            'Fünf Trägerschlüssel sind aktiv. Steig in Rauschhof auf den Dead-Air-Turm und schalte WHITEOUT ab — oder entscheide, was seinen Platz einnimmt.'),
+            'Alle fünf Trägerschlüssel sind aktiv. Steig in Rauschhof auf den Dead-Air-Turm und schalte WHITEOUT ab — oder entscheide, was seinen Platz einnimmt.'),
     target: posTarget(TOWER.x, TOWER.y, tx(TOWER.name), 'tower'),
   };
 }
@@ -2869,9 +2869,9 @@ function findInteractable() {
 }
 function promptFor(it) {
   if (!it) return '';
-  if (it.type === 'relay') return (it.active ? T('INSPECT RELAY · ', 'RELAIS PRÜFEN · ') : T('JACK RELAY · ', 'RELAIS ANZAPFEN · ')) + relayName(RELAY[it.id]);
+  if (it.type === 'relay') return (it.active ? T('INSPECT RELAY · ', 'RELAIS PRÜFEN · ') : T('JACK RELAY · ', 'RELAIS EINKLINKEN · ')) + relayName(RELAY[it.id]);
   if (it.type === 'npc') return T('TALK · ', 'REDEN · ') + npcName(NPCS[it.id]);
-  if (it.type === 'vending') return T('BROWSE · ', 'DURCHSTÖBERN · ') + tx(VEND[it.id].name);
+  if (it.type === 'vending') return T('BROWSE · ', 'AUTOMAT ÖFFNEN · ') + tx(VEND[it.id].name);
   if (it.type === 'tower') return T('JACK CONSOLE · DEAD AIR', 'KONSOLE ANZAPFEN · DEAD AIR');
   if (it.type === 'rosen_gate') { const rf = rosenFlags(); return T('ROSEN GATE · ', 'ROSEN-TOR · ') + (rf.open ? T('OPEN', 'OFFEN') : rf.pass ? T('USE REFERRAL', 'SCHEIN VORLEGEN') : T('SEALED', 'VERSIEGELT')); }
   if (it.type === 'rosen_door') return T("PRIS'S DOOR · ", 'PRIS’ TÜR · ') + (rosenFlags().isidore ? T('OPEN LATCH', 'RIEGEL ÖFFNEN') : T('SEALED', 'VERSIEGELT'));
@@ -2948,7 +2948,7 @@ function syncHud() {
     el.sideJob.classList.toggle('done', S.flags.side === 2);
     setText(el.sideState, S.flags.side === 1 ? T('ACTIVE', 'AKTIV') : T('DELIVERED', 'GELIEFERT'));
     setText(el.sideText, S.flags.side === 1
-      ? T("Hot delivery · carry Mama's sealed packet to K-0 on Pier 9, Drowned Docks.", 'Heiße Lieferung · Bring Mama Volts versiegeltes Paket zu K-0 an Pier 9, Ersoffene Docks.')
+      ? T("Hot delivery · carry Mama's sealed packet to K-0 on Pier 9, Drowned Docks.", 'Heiße Lieferung · Bring Mama Volts versiegeltes Paket zu K-0 an Pier 9 in den Ersoffenen Docks.')
       : T('Delivered. K-0 owes Mama a phone call. (+40c)', 'Geliefert. K-0 schuldet Mama einen Anruf. (+40c)'));
   }
 
@@ -2965,7 +2965,7 @@ function syncHud() {
   setText(el.sigFreq, (88 + activeRelayCount() * 3.7).toFixed(1) + ' MHz');
   if (S.flags.ended === 'open') setText(el.sigFoot, T('CITY-WIDE FEED · OPEN MIC', 'STADTWEITER KANAL · OFFENES MIKRO'));
   else if (S.flags.ended === 'deal') setText(el.sigFoot, T('MERIDIAN WEATHER · PERPETUAL CALM', 'MERIDIAN-WETTER · EWIGE RUHE'));
-  else if (S.flags.ended === 'true') setText(el.sigFoot, T('TEN TAPES · ALL RELAYS SINGING', 'ZEHN BÄNDER · ALLE RELAIS SINGEN'));
+  else if (S.flags.ended === 'true') setText(el.sigFoot, T('TEN TAPES · ALL RELAYS SINGING', 'ZEHN BÄNDER · ALLE RELAIS SINGEN MIT'));
   else setText(el.sigFoot, T('ACID DRIZZLE · 14°C · WIND ↗', 'SAURER NIESEL · 14 °C · WIND ↗'));
 
   // map coordinate count
@@ -3651,7 +3651,7 @@ function manualBodyDe() {
     </div>
     <div class="manual-col">
       <h3>DAS NETZ</h3>
-      <p><b>Trägerrelais — ◈.</b> Fünf tote Relais hüten die Trägerschlüssel der Stadt: SPIN, LATERNE, KONSENS, WURZEL, FLUT. Zapfe ein Relais an, raste seine Trägerwelle zweimal im cyanfarbenen Band ein, und der Schlüssel gehört dir. Ein Lock im schmalen goldenen Zentrum ist ein <b>PERFECT</b>-Lock: +5c und +2 Integrität pro Lock. Alle fünf wecken den Dead-Air-Turm.</p>
+      <p><b>Trägerrelais — ◈.</b> Fünf tote Relais hüten die Trägerschlüssel der Stadt: SPIN, LATERNE, KONSENS, WURZEL, FLUT. Klinke dich in ein Relais ein und triff die wandernde Trägerwelle zweimal im cyanfarbenen Band — dann gehört dir der Schlüssel. Ein Treffer im schmalen goldenen Zentrum zählt als <b>PERFECT</b>-Lock und bringt +5 c sowie +2 Integrität. Alle fünf Relais wecken den Dead-Air-Turm.</p>
       <p><b>WHITEOUT — ☼.</b> Etwas sendet aus dem Rauschhof. Finde am Dead-Air-Pult heraus, was es will, sobald fünf Relais online sind.</p>
       <p><b>Das Rauschen — !.</b> Rote !-Felder im Rauschhof zehren an deiner Integrität, solange du dich darin aufhältst. Geh raus, blink dich hindurch oder sprint. Bei null startest du an deinem letzten Jack neu und verlierst 15 c. Sonst repariert sich die Integrität langsam von selbst.</p>
       <p><b>Echo-Bänder — ✦.</b> Zehn Erinnerungen liegen in Vesper-9 versteckt. Jedes bringt 12 c. Finde alle zehn, dann schaltet sich am Turm ein drittes Ende frei. Manche Räume haben keine Tür.</p>
@@ -3664,7 +3664,7 @@ function manualBodyDe() {
     <div class="manual-wide">
       <h3>ZEICHENERKLÄRUNG</h3>
       <p><code>@</code> du · <code>◈</code> Relais (pink = dunkel, amber = online) · <code>☼</code> Dead-Air-Pult · <code>◎</code> kartierter Jack · <code>○</code> unkartierter Jack · <code>▣</code> Automat · <code>✦</code> Echo-Band · <code>!</code> Rauschfeld · <code>▚</code> rissige Wand (durchblinken) · <code>≈</code> Wasser · <code>♣</code> Baum.</p>
-      <p>Einheimische tragen helle Buchstaben-Marken — amber für Schlüsselpersonen, violett für Laufkundschaft. Buchstaben auf einem Dach sind ein Schild, keine Person. Kastenlinien sind Gebäude, Straßen und Schienen; schattierte Blöcke sind Dächer und Wände.</p>
+      <p>Einheimische tragen helle Buchstaben-Marken — bernsteinfarben für Schlüsselpersonen, violett für Passanten. Buchstaben auf einem Dach sind ein Schild, keine Person. Kastenlinien sind Gebäude, Straßen und Schienen; schattierte Blöcke sind Dächer und Wände.</p>
       <h3>SELBSTMODIFIKATION</h3>
       <p>Der Mutationsdaemon lauscht auf <code>POST /api/evolve</code> und schreibt jeden neuen Build als <code>_v1/</code>, <code>_v2/</code>, … auf diesem Server. Drück <b>V</b> (oder den <b>EVO</b>-Chip), um jede Version mit Details zu durchstöbern, einen bestehenden Build zu öffnen oder einen manuellen Umbau mit eigenem Wunsch zu starten. <b>Auto-Evolve</b> ist zufällig und an deine Aktionen gebunden: Relais, Echos, Gespräche, Bezirke, Nebenjobs oder Enden können die Stadt dazu bringen, eine Frage zu stellen; nur wenn du zustimmst, schreibt sie sich neu. Abklingzeiten, offene Fragen und der AUTO-Schalter liegen in <code>localStorage</code>. Dein Spielstand wandert mit.</p>
       <p>Der Daemon braucht <code>node server.mjs</code> (OpenCode Go / DeepSeek auf der Serverseite). Als lose Datei oder auf reinem Static-Hosting bleibt die Stadt spielbar, aber EVO meldet den Daemon offline.</p>
@@ -3750,7 +3750,7 @@ function openVending(id, flash = '', flashCls = '') {
 }
 function buyStim(id) {
   if (S.credits < 15) { Sound.error(); openVending(id, L('INSUFFICIENT CREDITS — this machine does not do IOUs.', 'ZU WENIG CREDITS — dieser Automat gibt keine Kredite.'), 'bad'); return; }
-  if (S.integrity >= S.maxIntegrity - .5) { Sound.error(); openVending(id, L('Integrity already nominal, rook. Try the shell upgrade if you want to feel something.', 'Integrität ist bereits im Soll, Rook. Probier die härtere Schale, wenn du etwas spüren willst.'), ''); return; }
+  if (S.integrity >= S.maxIntegrity - .5) { Sound.error(); openVending(id, L('Integrity already nominal, rook. Try the shell upgrade if you want to feel something.', 'Deine Integrität ist schon voll, Rook. Probier die härtere Schale, wenn du etwas spüren willst.'), ''); return; }
   S.credits -= 15; S.integrity = Math.min(S.maxIntegrity, S.integrity + 50);
   Sound.buy();
   addLogL('SHOP', `Nano-stim installed. Integrity <strong>${Math.round(S.integrity)}/${S.maxIntegrity}</strong>. <strong>-15c</strong>`, `Nano-Stim injiziert. Integrität <strong>${Math.round(S.integrity)}/${S.maxIntegrity}</strong>. <strong>-15c</strong>`);
@@ -3858,8 +3858,8 @@ function talkMama() {
   if (!S.flags.metMama) {
     S.flags.metMama = true; saveDirty = true;
     const body = LANG === 'de' ? `<p class="big">„Du bist der Kurier mit dem analogen Rig. Gut. Ich kann dich bis hierher denken hören.“</p>
-      <p>Vor drei Nächten wurde jedes Relais in Vesper-9 auf einmal still. Kein Blackout – ein Lockout. Jemand mit Root-Zugriff hat den Stecker gezogen und die Stadt mit Notlügen weiterbrummen lassen.</p>
-      <p>Wenn du Antworten willst, hör auf, den Bürgermeister zu fragen, und zieh die Trägerschlüssel aus den Relais. Fünf Schlüssel, ein Sendeturm. Rate, welcher.</p>
+      <p>Vor drei Nächten sind in ganz Vesper-9 auf einmal alle Relais ausgefallen. Kein Stromausfall – jemand mit Root-Zugriff hat sie absichtlich abgeschaltet und die Stadt mit Notlügen weiterlaufen lassen.</p>
+      <p>Wenn du Antworten willst, frag nicht den Bürgermeister, sondern hol dir die Trägerschlüssel aus den Relais. Fünf Schlüssel, ein Sendeturm. Rate, welcher.</p>
       <p>${S.relays.capsule ? 'Spin City hast du schon aufgeweckt. Gut. Der Rest wartet: Helix-Turm, Glasgärten, Ersoffene Docks. Mein Radio-Kiosk östlich von hier ist ein leichtes zweites Ziel.' : 'Fang mit dem Waschsalon in der Kapselzeile an. Er ist das einzige Relais, das niemand gesichert hat.'}</p>
       <p>Noch was. Ich habe eine warme Mahlzeit für einen alten Freund an Pier 9 eingepackt. K-0. Herz aus Blech, Gedächtnis wie ein Sieb. Bring sie ihm, dann ist es dir was wert.</p>` : `<p class="big">"You're the courier with the analog rig. Good. I can hear you thinking from here."</p>
       <p>Three nights ago every relay in Vesper-9 went quiet at once. Not a blackout — a lockout. Somebody with root access pulled the plug and left the city humming on backup lies.</p>
@@ -3873,17 +3873,17 @@ function talkMama() {
   }
   if (S.flags.side === 0) {
     const body = LANG === 'de'
-      ? `<p class="big">„Hast du's dir mit der Nudeltour anders überlegt?“</p><p>K-0 ist an Pier 9, Ersoffene Docks. Ein langer Blechmann mit Angel und ohne Smalltalk. Das Paket ist noch warm – ich hab's unter der Thekenlampe gelassen.</p>`
+      ? `<p class="big">„Hast du es dir mit der Nudeltour anders überlegt?“</p><p>K-0 ist an Pier 9, Ersoffene Docks. Ein langer Blechmann mit Angel und ohne Smalltalk. Das Paket ist noch warm – ich hab's unter der Thekenlampe gelassen.</p>`
       : `<p class="big">"Changed your mind about the noodle run?"</p><p>K-0 is at Pier 9, Drowned Docks. Tall tin one with a fishing rod and no small talk. The packet is still warm — I kept it under the counter lamp.</p>`;
     openDialogue({ path:'comms://mama_volt', kicker:L('SIDE JOB · HOT DELIVERY', 'NEBENJOB · HEISSE LIEFERUNG'), name:npcName(npc), role, portraitCls:'p-mama', art:PORTRAITS.mama, body, choices:MAMA_CHOICES() });
     return;
   }
   if (S.flags.side === 1) {
     const tail = all
-      ? (S.flags.ended ? L('You already made your broadcast, rook. Go on. The city\'s yours.', 'Du hast deine Sendung schon gemacht, Rook. Lauf. Die Stadt gehört dir.') : L('All five keys live. Tower\'s waiting — go make some noise.', 'Alle fünf Schlüssel leben. Der Turm wartet – mach Krach.'))
+      ? (S.flags.ended ? L('You already made your broadcast, rook. Go on. The city\'s yours.', 'Du hast deine Sendung schon gemacht, Rook. Lauf. Die Stadt gehört dir.') : L('All five keys live. Tower\'s waiting — go make some noise.', 'Alle fünf Schlüssel sind aktiv. Der Turm wartet – mach Lärm.'))
       : L('Relays still dark: ' + keysLeft + '.', 'Noch dunkle Relais: ' + keysLeft + '.');
     const body = LANG === 'de'
-      ? `<p class="big">„Pier 9. Ersoffene Docks.“</p><p>K-0 ist der lange Blechmann mit der Angel. Lass das Rauschen nicht kalt werden. Und schüttel die Dose nicht – sie hatte eine lange Nacht.</p><p class="dim">${tail}</p>`
+      ? `<p class="big">„Pier 9. Ersoffene Docks.“</p><p>K-0 ist der lange Blechmann mit der Angel. Lass das Essen nicht kalt werden. Und schüttel die Dose nicht – sie hatte eine lange Nacht.</p><p class="dim">${tail}</p>`
       : `<p class="big">"Pier 9. Drowned Docks."</p><p>K-0's the tall tin one with the fishing rod. Don't let the Static get it cold. And don't shake the box — it's had a long night.</p><p class="dim">${tail}</p>`;
     openDialogue({ path:'comms://mama_volt', kicker:L('SIDE JOB · HOT DELIVERY', 'NEBENJOB · HEISSE LIEFERUNG'), name:npcName(npc), role, portraitCls:'p-mama', art:PORTRAITS.mama, body, choices:[{ label:L('ON MY WAY', 'UNTERWEGS'), cls:'primary', action: closeOverlay }] });
     return;
@@ -3901,13 +3901,13 @@ function talkMama() {
   openDialogue({ path:'comms://mama_volt', kicker:L('FIXER · NIGHT BAZAAR', 'FIXERIN · NACHTBASAR'), name:npcName(npc), role, portraitCls:'p-mama', art:PORTRAITS.mama, body, choices:[{ label:L('LEAVE', 'GEHEN'), cls:'primary', action: closeOverlay }] });
 }
 function acceptSide() {
-  if (S.flags.side === 0) { S.flags.side = 1; saveDirty = true; addLogL('JOB', `Hot delivery — carry Mama's sealed packet to <strong>K-0</strong> at Pier 9, Drowned Docks.`, `Heiße Lieferung — bring Mama Volts versiegeltes Paket zu <strong>K-0</strong> an Pier 9, Ersoffene Docks.`); }
+  if (S.flags.side === 0) { S.flags.side = 1; saveDirty = true; addLogL('JOB', `Hot delivery — carry Mama's sealed packet to <strong>K-0</strong> at Pier 9, Drowned Docks.`, `Heiße Lieferung — bring Mama Volts versiegeltes Paket zu <strong>K-0</strong> an Pier 9 in den Ersoffenen Docks.`); }
   Sound.blip(660, .035); saveGame(); syncHud();
   const body = LANG === 'de'
     ? `<p class="big">„Es ist noch warm. Nicht schütteln. Frag nicht, was drin ist.“</p><p class="dim">Sie schiebt eine versiegelte, fettfleckige Nudelbox über den Tresen. Sie ist schwerer, als Nudeln je sein dürften.</p>`
     : `<p class="big">"It's still warm. Don't shake it. Don't ask what's in it."</p><p class="dim">She slides a sealed, grease-spotted noodle box across the counter. It is heavier than noodles have any right to be.</p>`;
   openDialogue({ path:'side://hot_delivery', kicker:L('SIDE JOB ACCEPTED · HOT DELIVERY', 'NEBENJOB ANGENOMMEN · HEISSE LIEFERUNG'), name:npcName(NPCS.mama), role:npcRole(NPCS.mama), portraitCls:'p-mama', art:PORTRAITS.mama, body,
-    note:L('Objective: deliver the packet to <span class="amber">K-0</span> at Pier 9, Drowned Docks.', 'Ziel: Bring das Paket zu <span class="amber">K-0</span> an Pier 9, Ersoffene Docks.'),
+    note:L('Objective: deliver the packet to <span class="amber">K-0</span> at Pier 9, Drowned Docks.', 'Ziel: Bring das Paket zu <span class="amber">K-0</span> an Pier 9 in den Ersoffenen Docks.'),
     choices:[{ label:L('TAKE THE PACKET', 'PAKET NEHMEN'), cls:'primary', action: closeOverlay }] });
   evoEmit('sideAccepted', {});
 }
@@ -3917,7 +3917,7 @@ function talkJuno() {
   const body = LANG === 'de' ? `<p class="big">„Du läufst wie jemand, der seit dem Relaisausfall nicht geschlafen hat.“</p>
     <p>Ich habe das Wartungshandbuch für die Trägerrelais geschrieben. Dann fand ich ein zweites Handbuch. <span class="hot">WHITEOUT</span>: ein stadtweiter Gedächtnis-Patch. Wenn das Netz flackerte, fiel es nicht aus. Es redigierte.</p>
     <p>Helix wollte eine saubere Skyline. Das Rauschen war billiger als Abriss. Jetzt ist es frei. Es frisst zuerst die Ränder – Waschsalons, Nachtmärkte, die Teile einer Stadt, die auf Fotos schlecht aussehen.</p>
-    <p>Wenn du auf den Dead-Air-Turm steigst, brauchst du alle fünf Trägerschlüssel. Das Relais der Spitze steht auf dem Platz südlich von hier. Dreh an seiner Welle – sanft. Es gehorcht noch alten Root-Zugangsdaten.</p>` : `<p class="big">"You walk like someone who hasn't slept since the relays went dark."</p>
+    <p>Wenn du auf den Dead-Air-Turm steigst, brauchst du alle fünf Trägerschlüssel. Das Relais der Spitze steht auf dem Platz südlich von hier. Dreh an seiner Welle – vorsichtig. Es gehorcht noch alten Root-Zugangsdaten.</p>` : `<p class="big">"You walk like someone who hasn't slept since the relays went dark."</p>
     <p>I wrote the maintenance manual for the carrier relays. Then I found a second manual. <span class="hot">WHITEOUT</span>: a city-wide memory patch. When the grid flickered, it wasn't failing. It was editing.</p>
     <p>Helix wanted a clean skyline. The Static was cheaper than demolition. Now it's loose. It eats the edges first — laundromats, night markets, the parts of a city that don't photograph well.</p>
     <p>If you're going up Dead Air Tower, you'll need all five carrier keys. The Spire relay is on the plaza south of here. Twist its wave gently — it still answers to old root credentials.</p>`;
@@ -3939,7 +3939,7 @@ function talkJunoRosen() {
   }
   if (activeRelayCount() < 1) {
     const bodyEn = `<p class="big">"Rosen House? Not yet."</p><p>Wake a carrier relay first. The people behind that gate only listen to someone with a little current behind them. Come back when the grid hums.</p>`;
-    const bodyDe = `<p class="big">„Rosen-Haus? Noch nicht.“</p><p>Weck zuerst ein Trägerrelais. Die Leute hinter diesem Tor hören nur Leuten zu, hinter denen ein bisschen Saft steckt. Komm wieder, wenn das Netz brummt.</p>`;
+    const bodyDe = `<p class="big">„Rosen-Haus? Noch nicht.“</p><p>Weck zuerst ein Trägerrelais. Die Leute hinter diesem Tor lassen nur jemanden herein, der schon ein Relais aktiviert hat. Komm wieder, wenn das Netz brummt.</p>`;
     openDialogue({ path:'comms://juno_kade', kicker:L('ROSEN HOUSE · NOT YET', 'ROSEN-HAUS · NOCH NICHT'), name:npcName(NPCS.juno), role:esc(npcRole(NPCS.juno)), portraitCls:'p-juno', art:PORTRAITS.juno, body: LANG === 'de' ? bodyDe : bodyEn,
       choices:[{ label:L('BACK', 'ZURÜCK'), action: talkTo.bind(null, 'juno') }, { label:L('LEAVE', 'GEHEN'), cls:'primary', action: closeOverlay }] });
     return;
@@ -3955,7 +3955,7 @@ function talkJunoRosen() {
     <p>Es steht noch zwei Blocks östlich von Pier 9, hinter einem versiegelten Tor mit der Markierung <span class="cyan">▤</span>. Für alle mit Schein führen sie noch die alten Voigt-Kampff-Tests durch. Hier, mein Schein.</p>
     <p class="dim">Rachael leitet den Testraum links. Luba singt rechts. Isidore fegt den hinteren Flur. Und fütter bloß nicht die Eule.</p>`;
   openDialogue({ path:'comms://juno_kade', kicker:L('ROSEN HOUSE · REFERRAL', 'ROSEN-HAUS · SCHEIN'), name:npcName(NPCS.juno), role:esc(npcRole(NPCS.juno)), portraitCls:'p-juno', art:PORTRAITS.juno, body: LANG === 'de' ? bodyDe : bodyEn,
-    note:L('Gate: Drowned Docks, east of Pier 9 (▤ at grid 184,61).', 'Tor: Ersoffene Docks, östlich von Pier 9 (▤ bei Raster 184,61).'),
+    note:L('Gate: Drowned Docks, east of Pier 9 (▤ at grid 184,61).', 'Tor: Ersoffene Docks, östlich von Pier 9 (▤ bei 184,61).'),
     choices:[{ label:L('TAKE THE CHIT', 'CHIT ANNEHMEN'), cls:'primary', action: closeOverlay }] });
 }
 function interactRosenGate() {
@@ -3997,8 +3997,8 @@ function talkEldon() {
     <p>Rachael runs the Voigt-Kampff room on the left. Luba is warming up her aria on the right. Down the hall, Isidore sweeps up kipple and pretends he's not hiding someone in the back room.</p>
     <p class="dim">If you're here for answers, start with Rachael. Or ask me how the empathy test works.</p>`;
   const bodyDe = `<p class="big">„Du bist ganz schön weit weg von der Wäscherei, Kurier.“</p>
-    <p>Ja, das ist das alte Rosen-Haus. Früher hat die Vereinigung hier geprüft, ob jemand noch ein Mensch ist, bevor die Stadt diese Aufgabe an die Bürokratie abgegeben hat. Heute halten wir vor allem die Lichter an und die Eule bei Laune.</p>
-    <p>Rachael leitet den Voigt-Kampff-Raum links. Luba stimmt sich rechts auf ihre Arie ein. Unten im Flur fegt Isidore Kipple zusammen und tut so, als würde er niemanden im Hinterzimmer verstecken.</p>
+    <p>Ja, das ist das alte Rosen-Haus. Früher hat die Vereinigung hier geprüft, ob jemand noch ein Mensch ist, bevor die Stadt diese Aufgabe an die Bürokratie abgegeben hat. Heute halten wir vor allem den Laden am Laufen und die Eule bei Laune.</p>
+    <p>Rachael leitet den Voigt-Kampff-Raum links. Luba stimmt sich rechts auf ihre Arie ein. Hinten im Flur fegt Isidore Kipple zusammen und tut so, als würde er niemanden im Hinterzimmer verstecken.</p>
     <p class="dim">Wenn du wegen Antworten hier bist, fang bei Rachael an. Oder frag mich, wie der Empathietest funktioniert.</p>`;
   openDialogue({ path:'rosen://eldon', kicker:L('ROSEN ASSOCIATION · RECEPTION', 'ROSEN-VEREINIGUNG · EMPFANG'), name:npcName(NPCS.eldon), role:esc(npcRole(NPCS.eldon)), portraitCls:'p-eldon', art:PORTRAITS.eldon, body: LANG === 'de' ? bodyDe : bodyEn,
     choices:[
@@ -4020,7 +4020,7 @@ function talkRachael() {
   const rf = rosenFlags();
   if (rf.rachael) {
     const bodyEn = `<p class="big">"The needle still works, courier. It just doesn't tell you what you want to hear."</p><p>Rachael taps the empty card on the table. The owl clicks its beak once, very softly.</p>`;
-    const bodyDe = `<p class="big">„Die Nadel funktioniert noch, Kurier. Sie sagt dir nur nicht, was du hören willst.“</p><p>Rachael tippt auf die leere Karte auf dem Tisch. Die Eule klappt einmal ganz leise mit dem Schnabel.</p>`;
+    const bodyDe = `<p class="big">„Die Nadel funktioniert noch, Kurier. Sie sagt dir nur nicht, was du hören willst.“</p><p>Rachael tippt auf die leere Karte auf dem Tisch. Die Eule klappt einmal leise den Schnabel zu.</p>`;
     openDialogue({ path:'rosen://rachael', kicker:L('VOIGT-KAMPFF ROOM · ROSEN HOUSE', 'VOIGT-KAMPFF-RAUM · ROSEN-HAUS'), name:npcName(NPCS.rachael), role:esc(npcRole(NPCS.rachael)), portraitCls:'p-rachael', art:PORTRAITS.rachael, body: LANG === 'de' ? bodyDe : bodyEn,
       choices:[{ label:L('LEAVE', 'GEHEN'), cls:'primary', action: closeOverlay }] });
     return;
@@ -4047,7 +4047,7 @@ function rachaelTest(kind) {
     ? `Die Eule dreht den Kopf, ohne zu blinzeln. Rachael faltet die Hände. „Ein Fremder sitzt allein in einer leeren Wohnung. Hinter der Wand weint eine Nachbarin, die er kaum kennt — verstauchtes Handgelenk, kein Geld für die Klinik. Was tust du?“`
     : `Die Schildkröte liegt auf dem Rücken auf dem Tisch und strampelt mit den Beinen. Rachael beobachtet die Nadel. „Du könntest sie in zwei Sekunden umdrehen. Niemand würde es je erfahren. Was tust du?“`;
   const bodyEn = `<p class="big">${owl ? 'The owl clicks its beak once.' : 'The tortoise is heavier than it looks.'}</p><p>${sceneEn}</p>`;
-  const bodyDe = `<p class="big">${owl ? 'Die Eule klappt einmal mit dem Schnabel.' : 'Die Schildkröte ist schwerer, als sie aussieht.'}</p><p>${sceneDe}</p>`;
+  const bodyDe = `<p class="big">${owl ? 'Die Eule schnappt einmal mit dem Schnabel.' : 'Die Schildkröte ist schwerer, als sie aussieht.'}</p><p>${sceneDe}</p>`;
   openDialogue({ path:'rosen://voigt_kampff', kicker:L(`${owl ? 'OWL' : 'TORTOISE'} · QUESTION 03`, `${owl ? 'EULE' : 'SCHILDKRÖTE'} · FRAGE 03`), name:npcName(NPCS.rachael), role:esc(npcRole(NPCS.rachael)), portraitCls:'p-rachael', art:PORTRAITS.rachael, body: LANG === 'de' ? bodyDe : bodyEn,
     choices:[
       { label:L('HELP THE NEIGHBOR', 'DER NACHBARIN HELFEN'), action: () => finishRachael(owl ? 1 : 1) },
@@ -4174,7 +4174,7 @@ function finishPris(kind) {
     ? `<p class="big">"That's all?" Pris laughs, surprised. "No needle, no file, no verdict?"</p><p>She slips you a cracked credit chip. "For the door, courier. Tell Isidore thanks."</p>`
     : `<p class="big">"Because the file says I'm a Nexus-6, and the file isn't wrong."</p><p>She stares at the rain-streaked wall. "But I laugh at bad jokes and I hate this rain. Tell me what a test calls that."</p><p class="dim">She presses a credit chip into your palm before you can answer.</p>`;
   const bodyDe = kind === 'listen'
-    ? `<p class="big">„Das ist alles?“ Pris lacht überrascht. „Keine Nadel, keine Akte, kein Urteil?“</p><p>Sie schiebt dir einen angeknacksten Credit-Chip zu. „Für die Tür, Kurier. Sag Isidore danke.“</p>`
+    ? `<p class="big">„Das ist alles?“ Pris lacht überrascht. „Keine Nadel, keine Akte, kein Urteil?“</p><p>Sie schiebt dir einen gesprungenen Credit-Chip zu. „Für die Tür, Kurier. Sag Isidore danke.“</p>`
     : `<p class="big">„Weil in der Akte steht, dass ich ein Nexus-6 bin, und die Akte hat nicht unrecht.“</p><p>Sie starrt auf die regenverschlierte Wand. „Aber ich lache über schlechte Witze und ich hasse diesen Regen. Sag mir, wie ein Test das nennt.“</p><p class="dim">Sie drückt dir einen Credit-Chip in die Handfläche, bevor du antworten kannst.</p>`;
   openDialogue({ path:'rosen://pris', kicker:L('BACK ROOM · ROSEN HOUSE', 'HINTERRAUM · ROSEN-HAUS'), name:npcName(NPCS.pris), role:esc(npcRole(NPCS.pris)), portraitCls:'p-pris', art:PORTRAITS.pris, body: LANG === 'de' ? bodyDe : bodyEn,
     note:L("<strong class=\"amber\">+20 CREDITS</strong> · Pris's thread archived.", '<strong class="amber">+20 CREDITS</strong> · Pris’ Spur archiviert.'),
@@ -4227,7 +4227,7 @@ function talkK0() {
   }
   if (S.flags.side === 2) {
     const body = LANG === 'de' ? `<p class="big">„Sie erinnert sich noch an den Pfeffer.“</p>
-      <p>K-0 dreht sich nicht um. Sein Lüfter stottert einmal, wie ein Lachen. „Sag ihr, der Dock erinnert sich auch an sie.“</p>
+      <p>K-0 dreht sich nicht um. Sein Lüfter stottert einmal, wie ein Lachen. „Sag ihr, die Docks erinnern sich auch an sie.“</p>
       <p>Das Flut-Relais steht oben beim Frachtschuppen. Riecht noch immer nach Rost und Erlaubnis. Lauf weiter, Kurier. Ich beobachte das Wasser.</p>` : `<p class="big">"She still remembers the pepper."</p>
       <p>K-0 doesn't turn around. His cooling fan stutters, once, like a laugh. "Tell her the dock remembers her too."</p>
       <p>The Tide Relay is up by the freight shed. Still smells like rust and permission. Go on, courier. I'll watch the water.</p>`;
@@ -4268,7 +4268,7 @@ function talkZero() {
   const body = LANG === 'de' ? `<p class="big">„Willkommen in der Unterlinie. Bester Ort, um zuzusehen, wie eine Stadt so tut, als würde sie nicht bloß mit Klebeband zusammenhalten.“</p>
     <p>Zwei Geheimnisse als Gratisprobe. Eins: Die Jacks erinnern sich an dich. Berühr einen oder scanne ihn mit dem Puls – <span class="cyan">R</span> – und du kannst jederzeit dorthin zurückwarpen. Drück <span class="cyan">T</span>. Den Rest erledigt das Netz.</p>
     <p>Zwei: Manche Räume in dieser Stadt haben keine Türen. Schau die Wand an und <span class="cyan">blink – Q</span>. Sechs Kacheln, direkt durch. Dein Körper kommt irgendwann hinterher.</p>
-    <p>Zehn Echo-Bänder liegen noch da draußen. Sammle alle zehn, und der Turm spielt dir ein drittes Ende vor. Das ist kein Spoiler. Das ist ein Patch-Hinweis.</p>
+    <p>Zehn Echo-Bänder liegen noch da draußen. Sammle alle zehn, und der Turm spielt dir ein drittes Ende vor. Das ist kein Spoiler, sondern ein Hinweis aus dem Patch.</p>
     ${echoCount() >= 10 ? '<p class="mint">Du hast alle zehn Bänder. Verdammt gute Playlist. Jetzt bring den Turm zum Singen.</p>' : ''}` : `<p class="big">"Welcome to the Underline. Best place to watch a city pretend it isn't held together with tape."</p>
     <p>Two secrets, free sample. One: the jacks remember you. Touch one or pulse-scan it — <span class="cyan">R</span> — and you can warp back forever. Press <span class="cyan">T</span>. The grid does the rest.</p>
     <p>Two: some rooms in this city don't have doors. Face the wall and <span class="cyan">blink — Q</span>. Six tiles, straight through. Your body catches up eventually.</p>
@@ -4869,6 +4869,15 @@ function evoOn(evt, fn) {
   let set = EVO_LISTENERS.get(evt);
   if (!set) { set = new Set(); EVO_LISTENERS.set(evt, set); }
   set.add(fn);
+  // Mutation scripts are injected after init(); on ?evo=1 resume, 'start' has already fired.
+  // Replay it once so late listeners activate instead of silently waiting for a second start.
+  if (evt === 'start' && mode === 'play') {
+    setTimeout(() => {
+      if (!set.has(fn)) return;
+      try { fn({ resume: true, replay: true, version: EVO.version }); }
+      catch (e) { console.error('[EVO listener start replay]', e); }
+    }, 60);
+  }
   return () => set.delete(fn);
 }
 function evoOnce(evt, fn) { const off = evoOn(evt, d => { off(); fn(d); }); return off; }
@@ -4934,12 +4943,12 @@ function evoTriggerBrief(trigger) {
     ending_open: ['The player chose OPEN FEED: the city broadcasts everything raw and remembers itself. Rewrite reality as a loud, awakened afterglow of that choice, while keeping the world explorable.', 'Die Spielerin hat OFFENEN KANAL gewählt: Die Stadt sendet alles roh und erinnert sich selbst. Schreib die Realität als lautes, erwachtes Nachglühen dieser Wahl um und halte die Welt bespielbar.'],
     ending_deal: ['The player took Meridian\'s deal: the city went quiet, clean and profitable. Rewrite reality as a beautiful, unsettling, sterile afterglow of that choice, while keeping the world explorable.', 'Die Spielerin hat Meridians Deal angenommen: Die Stadt wurde still, sauber und profitabel. Schreib die Realität als schönes, verstörendes, steriles Nachglühen dieser Wahl um und halte die Welt bespielbar.'],
     ending_true: ['The player played all ten tapes: Vesper-9 is half dark, half blazing, wholly awake. Rewrite reality as a singing, flickering afterglow of that choice, while keeping the world explorable.', 'Die Spielerin hat alle zehn Bänder gespielt: Vesper-9 ist halb dunkel, halb lodernd, ganz wach. Schreib die Realität als singendes, flackerndes Nachglühen dieser Wahl um und halte die Welt bespielbar.'],
-    auto_relay: ['A random pulse answered the player switching on a carrier relay. Make the grid visibly answer that touch — a player-facing consequence tied to the relay.', 'Ein Zufallsimpuls hat auf das Aktivieren eines Trägerrelais reagiert. Lass das Netz diese Berührung sichtbar beantworten – mit einer Folge, die den Spieler direkt betrifft und an das Relais gebunden ist.'],
-    auto_echo: ['A random pulse answered the player recovering an echo tape. Let the recovered memory bleed into the city and speak back to the player.', 'Ein Zufallsimpuls hat auf ein geborgenes Echo-Band reagiert. Lass die Erinnerung in die Stadt einsickern und zum Spieler zurück sprechen.'],
-    auto_side: ['A random pulse answered the player completing a side job. Reward the small human kindness with a warm, targeted shift in the city.', 'Ein Zufallsimpuls hat auf einen abgeschlossenen Nebenjob reagiert. Belohne die kleine menschliche Geste mit einer warmen Veränderung, die sich an den Spieler richtet.'],
-    auto_dialogue: ['A random pulse answered a conversation the player just had. Turn the name or idea from that exchange into a visible change aimed at the player.', 'Ein Zufallsimpuls antwortete auf ein Gespräch des Spielers. Verwandle den Namen oder Gedanken aus diesem Austausch in eine sichtbare, auf den Spieler gerichtete Veränderung.'],
-    auto_district: ['A random pulse answered the player entering a district. Let that place notice the player and mutate in a way that speaks to where they stand.', 'Ein Zufallsimpuls hat auf das Betreten eines Bezirks reagiert. Lass diesen Ort den Spieler bemerken und sich so verändern, dass die Veränderung zu seinem Standort passt.'],
-    auto_ending: ['A random pulse answered the player reaching an ending. Rewrite the afterglow around that choice while keeping the city explorable.', 'Ein Zufallsimpuls hat auf das Ende des Spielers reagiert. Schreib das Nachglühen um diese Wahl herum neu und halte die Stadt bespielbar.'],
+    auto_relay: ['A random pulse answered the player switching on a carrier relay. Add or advance a person, faction, rumor or quest consequence tied to that relay and its district — story over visual relay/rain effects.', 'Ein Zufallsimpuls hat auf das Aktivieren eines Trägerrelais reagiert. Bring eine Person, Fraktion, ein Gerücht oder eine Quest-Folge ins Spiel, die an dieses Relais und seinen Bezirk gebunden ist – Geschichte statt Relais- oder Regeneffekten.'],
+    auto_echo: ['A random pulse answered the player recovering an echo tape. Let the memory reveal a new clue, character, dialogue hook or follow-up quest — story over static effects.', 'Ein Zufallsimpuls hat auf ein geborgenes Echo-Band reagiert. Lass die Erinnerung einen neuen Hinweis, Charakter, Gesprächsanlass oder Folgeauftrag enthüllen – Geschichte statt Rauscheffekten.'],
+    auto_side: ['A random pulse answered the player completing the noodle delivery. Follow up with a new small quest, character beat or consequence involving Mama Volt, K-0 or the docks.', 'Ein Zufallsimpuls hat auf die Nudellieferung reagiert. Knüpfe einen neuen kleinen Auftrag, Charaktermoment oder eine Folge an, in der es um Mama Volt, K-0 oder die Docks geht.'],
+    auto_dialogue: ['A random pulse answered a conversation the player just had. Extend that person/place with a new story lead, follow-up question, relationship shift or new character to find.', 'Ein Zufallsimpuls hat auf ein Gespräch des Spielers reagiert. Erweitere diese Person oder diesen Ort um einen neuen Handlungsfaden, eine Anschlussfrage, eine Beziehungsverschiebung oder einen neuen Charakter.'],
+    auto_district: ['A random pulse answered the player entering a district. Give that place a new story hook, local character, rumor or quest lead rooted in the district.', 'Ein Zufallsimpuls hat auf das Betreten eines Bezirks reagiert. Gib diesem Ort einen neuen Handlungsfaden, eine örtliche Figur, ein Gerücht oder einen Quest-Hinweis, der im Bezirk verwurzelt ist.'],
+    auto_ending: ['A random pulse answered the player reaching an ending. Add a post-ending epilogue beat, character reaction or new story thread while keeping the city explorable.', 'Ein Zufallsimpuls hat auf das Ende des Spielers reagiert. Füge einen Epilog-Moment, eine Charakterreaktion oder einen neuen Handlungsfaden hinzu, während die Stadt bespielbar bleibt.'],
   };
   const b = briefs[trigger] || ['The city glitches and asks to be rewritten in a new image.', 'Die Stadt glitcht und bittet darum, in einem neuen Bild umgeschrieben zu werden.'];
   return LANG === 'de' ? b[1] : b[0];
@@ -4956,11 +4965,12 @@ function buildMutationPrompt(trigger, directive = '') {
     'Language: ' + (LANG === 'de' ? 'German (Deutsch) — summary_de and ticker_de must be idiomatic German; visible text added by the mutation must respect window.HALF_LIGHT_EVO.lang via pick(en, de).' : 'English — summary_en and ticker_en in English; visible text added by the mutation must respect window.HALF_LIGHT_EVO.lang via pick(en, de).'),
     'Player state: district ' + snap.district + '; ' + snap.relays + '/5 relays online; ' + snap.echoes + '/10 echo tapes; side job ' + snap.side + '/2; ending ' + snap.ending + '; credits ' + snap.credits + '; integrity ' + snap.integrity + '; elapsed ' + snap.elapsed + 's.',
     'Trigger brief: ' + evoTriggerBrief(trigger),
-    dir ? 'User directive (honour it strongly and make it the centre of the mutation): "' + dir + '"' : 'User directive: none — riff boldly on the trigger and the existing lineage.',
+    'Narrative goal: evolve the story, not the light show. Add or advance at least one quest/objective, character/NPC voice, dialogue branch, rumor/lead, relationship/faction consequence or story reaction tied to the player and the trigger. Reuse existing UI (log, toast, compact dismissible modal using existing styles); no persistent HUD panels, fullscreen/particle/rain layers, continuous CSS animations or timers. Persist custom quest state in E.state.flags.<uniqueKey> (plain JSON; saved in localStorage by the base game). Keep total CSS+JS compact (2-6 KB typical).',
+    dir ? 'User directive (honour it strongly and make it the centre of the mutation): "' + dir + '"' : 'User directive: none — write the next story beat / character / quest in the direction of the existing lineage.',
     'Lineage: ' + hist,
     'Return ONLY one JSON object, no markdown fences, with exactly these keys:',
     '{"name":"short uppercase mutation name","summary_en":"one sentence","summary_de":"one sentence in natural German","ticker_en":"short topbar ticker","ticker_de":"short German ticker","css":"CSS appended to the new build","js":"plain browser JS run after boot"}',
-    'Constraints: name <= 32 chars; summaries <= 220 chars; tickers <= 90 chars; css <= 20000 chars; js <= 16000 chars. No external network requests, storage access, navigation, eval, or new Function. CSS must not use @import or url(). JS runs inside try/catch after the game boots and should use window.HALF_LIGHT_EVO (on(event, fn), once, pick(en, de), log(html, tag, cls), toast(html, kind, ms), addStyle(id, css), removeStyle(id), addOverlay(id, html), removeOverlay(id), state, lang, version, manifest). Events include ready, start, district, relay, echo, side, ending, blink, warp, scan, dialogue, interact, overlay, langchange, milestone, evolutionStart, evolutionError, evolutionUnavailable. Keep the city fully playable and saved state intact; style over existing elements and add new visual layers, moods, overlays, or log messages. Make the mutation unmistakable, self-contained, and cumulative in spirit.',
+    'Constraints: name <= 32 chars; summaries <= 220 chars; tickers <= 90 chars; css <= 5000 chars; js <= 9000 chars (story mutations must include js). No external network requests, storage access, navigation, eval, new Function, setInterval, or requestAnimationFrame. CSS must not use @import or url(); avoid @keyframes/animation loops. JS runs inside try/catch after the game boots and should use window.HALF_LIGHT_EVO (on(event, fn), once, pick(en, de), log(html, tag, cls), toast(html, kind, ms), addStyle(id, css), removeStyle(id), addOverlay(id, html), removeOverlay(id), state, lang, version, manifest, api.district, api.relays, api.echoes, api.viewport, api.grid). Events include ready, start, district, relay, echo, side, ending, blink, warp, scan, dialogue, interact, overlay, langchange, autoPrompt, evolutionStart, evolutionError, evolutionUnavailable. Initialization must work on /_vN/?evo=1 immediately: do NOT read state.district (use api.district) or Number(state.relays/echoes) (use api.relays/api.echoes). Keep the city fully playable and saved state intact. Make the mutation a clear story/quest/character change: reachable through existing people/places/events, readable EN/DE, no persistent HUD panels, no fullscreen/particle/rain layers, no continuous timers or animations; store custom quest flags under state.flags.<uniqueKey>.',
   ].join('\n');
 }
 
@@ -5048,12 +5058,14 @@ function autoQuestionCopy(q) {
                 `${dn} spürt, dass du hier stehst. Soll dir dieser Bezirk mit einem neuen Gesicht antworten?`),
       };
     }
-    case 'ending':
+    case 'ending': {
+      const ek = { open: ['open feed', 'Offener Kanal'], deal: ["Meridian's deal", 'Meridians Deal'], true: ['true ending', 'Wahres Ende'] }[info.kind] || [String(info.kind || 'unknown'), String(info.kind || 'unbekannt')];
       return {
         title: L('THE CITY HEARD YOUR ENDING', 'DIE STADT HAT DEIN ENDE GEHÖRT'),
-        body: L(`You reached the ${info.kind || 'unknown'} ending. Should the afterglow rewrite itself around that choice?`,
-                `Du hast das Ende „${info.kind || 'unbekannt'}“ erreicht. Soll sich das Nachglühen um diese Wahl herum neu schreiben?`),
+        body: L(`You reached the ${ek[0]} ending. Should the afterglow rewrite itself around that choice?`,
+                `Du hast das Ende „${ek[1]}“ erreicht. Soll sich das Nachglühen um diese Wahl herum neu schreiben?`),
       };
+    }
     default:
       return { title: L('THE CITY SHIVERS', 'DIE STADT SCHAUDERT'), body: L('Something you did got the city’s attention. Let it rewrite itself?', 'Etwas, das du getan hast, hat die Aufmerksamkeit der Stadt erregt. Soll sie sich neu schreiben?') };
   }
@@ -5068,7 +5080,7 @@ function autoDirective(q) {
   else if (q.kind === 'district') { const d = DISTRICT[info.id]; act = `entered ${d ? d.name.en : (info.id || 'a district')}`; }
   else if (q.kind === 'ending') act = `reached the ${info.kind || 'unknown'} ending`;
   else act = 'did something the city noticed';
-  return `Random auto-evolution accepted by the player after they ${act}. Rewrite Vesper-9 in direct response to that moment: make the consequence visible, personal to the player, and unmistakably tied to this action.`.slice(0, 400);
+  return `Narrative auto-evolution accepted by the player after they ${act}. Add or advance a story thread: introduce a new quest/objective, character or NPC voice, dialogue branch, rumor or consequence tied directly to this moment and the people/places involved. Prefer story content and dialogue over visual effects, HUD widgets, weather, particles or animations; keep the layer lightweight and fast.`.slice(0, 400);
 }
 function openAutoQuestion(q) {
   const c = autoQuestionCopy(q);
@@ -5217,7 +5229,7 @@ function evoRootUrl() {
 function evoVersionHref(v) {
   const root = evoRootUrl();
   if (location.protocol === 'file:') return new URL(v > 0 ? `_v${v}/index.html?evo=1` : 'index.html?evo=1', root).href;
-  return new URL(v > 0 ? `_v${v}/?evo=1` : '?evo=1', root).href;
+  return new URL(v > 0 ? `_v${v}/?evo=1` : 'index.html?evo=1', root).href;
 }
 function evoVersionDate(iso) {
   if (!iso) return '';
@@ -5383,6 +5395,9 @@ const EVO_PUBLIC_API = {
   get state() { return S; },
   get lang() { return LANG; },
   get version() { return EVO.version; },
+  get district() { const d = districtAt(S.player.x, S.player.y); return d ? d.id : null; },
+  get relays() { return activeRelayCount(); },
+  get echoes() { return echoCount(); },
   get root() { return document.documentElement; },
   get viewport() { return el.viewport; },
   get grid() { return el.grid; },

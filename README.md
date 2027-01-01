@@ -33,7 +33,7 @@ node server.mjs                 # http://127.0.0.1:8787
 EVOLVE_MOCK=1 node server.mjs   # deterministic demo mutations, no model call
 ```
 
-Open **http://127.0.0.1:8787**, then press **`V`** (or click **EVO**) to browse every version of the city with its summary, date and trigger; from there start a rewrite, or type `evolve [wish]` directly. The daemon needs the `opencode` CLI on your `PATH`; sign in with `opencode auth login` or pass `OPENCODE_API_KEY=... node server.mjs`. Model defaults to `opencode-go/deepseek-v4.1-flash`.
+Open **http://127.0.0.1:8787** — the server starts on **`_v5` (FIRST SPARK)** by default (`/index.html` keeps the seed build; `EVOLVE_DEFAULT_VERSION=0` serves the seed at `/`). Press **`V`** (or click **EVO**) to browse every version of the city with its summary, date and trigger; from there start a rewrite, or type `evolve [wish]` directly. The daemon needs the `opencode` CLI on your `PATH`; sign in with `opencode auth login` or pass `OPENCODE_API_KEY=... node server.mjs`. Model defaults to `opencode-go/deepseek-v4.1-flash`.
 
 Prefer German? Toggle `DE / EN` on the title screen or top bar, or open `?lang=de`.
 
@@ -44,7 +44,7 @@ Prefer German? Toggle `DE / EN` on the title screen or top bar, or open `?lang=d
 - **✦ Risk, shortcuts and a hidden way in.** A triple-payout storm cache sits behind a Static Yard hazard belt — cut through, take the long safe lane, or find the cracked `▚` wall and blink through.
 - **✦ Locals, not quest logs.** Mama Volt, Juno Kade, Moss, K-0, Zero, six passing faces and MOTHS the cat. Mama has warm noodles that need delivering.
 - **V Versions & rewrite.** Browse every version with its summary, trigger and date, open any older build with your save, or ask for a second moon, neon rain, or whatever you like. Versions accumulate (`_v1`, `_v2`, …) and auto-resume your progress.
-- **Random, player-bound auto-evolve.** No guaranteed milestone scripts: relays, echoes, conversations, districts, side jobs and endings roll for a chance to make the city ask you a question. Only your answer decides whether it rewrites itself; toggle, cooldowns and pending questions persist in `localStorage`.
+- **Random, player-bound auto-evolve — story first.** No guaranteed milestone scripts: relays, echoes, conversations, districts, side jobs and endings roll for a chance to make the city ask you a question. Only your answer decides whether it rewrites itself; mutations are steered toward new quests, characters, dialogue and consequences rather than extra visual gimmicks, with tight code budgets so older layers stay light. Toggle, cooldowns and pending questions persist in `localStorage`.
 - **N = clean slate.** Press `N` anywhere (or run `new` / `wipe` in the terminal) to wipe all local data and start a fresh run — handy for testing.
 - **EN / DE.** Natural German for the whole interface, dialogue, logs and endings — switchable live and remembered.
 - **◈ Rosen House (Sector 07).** A gated block in Drowned Docks, east of Pier 9. Ask Juno Kade in Helix Spire for a referral after waking a relay, then enter a Voigt-Kampff room, an opera room, a kipple room and a hidden back room with five residents straight out of *Do Androids Dream of Electric Sheep?* — each with their own mini-quest.
@@ -54,6 +54,16 @@ Prefer German? Toggle `DE / EN` on the title screen or top bar, or open `?lang=d
 ## Controls
 
 `WASD` / arrows run · `Shift` sprint · `E` / `Space` jack in · `Q` blink · `T` warp · `R` scan · `M` map · `H` manual · `V` versions · `N` wipe + new run · `/` terminal
+
+## Version history (current lineage)
+
+| Version | Codename | Trigger | What it changes |
+| --- | --- | --- | --- |
+| `_v1` | **NEON MONSOON** | manual | Adds neon rain over every district, per-district palettes and a rain HUD. |
+| `_v2` | **LIVE PUDDLES** | first relay | Puddles become conductive: running wires, glowing pools and splash sparks after relay 1. |
+| `_v3` | **REPLICANT RAIN** | manual | Turns the rain into occasional weather — mostly dry, with short downpours and a dry/rain HUD. |
+| `_v4` | **UPDRAFT** | first relay | After relay 1 the monsoon flips upward: rising rain streaks, upward puddle glow and lagged neon. |
+| `_v5` | **FIRST SPARK** | first relay | **Default starting version.** Relay 1 sends current across the grid row by row and starts a heartbeat/pulse counter. |
 
 ## Screenshots
 

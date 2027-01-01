@@ -20,6 +20,13 @@ const PORT = (() => {
 const OPENCODE_BIN = process.env.OPENCODE_BIN || 'opencode';
 const MODEL = process.env.EVOLVE_MODEL || 'opencode-go/deepseek-v4.1-flash';
 const MOCK = process.env.EVOLVE_MOCK === '1';
+const DEFAULT_VERSION = (() => {
+  const raw = process.env.EVOLVE_DEFAULT_VERSION;
+  if (raw === undefined || raw === '') return 5;
+  if (raw === '0') return 0;
+  const n = Number(raw);
+  return Number.isInteger(n) && n > 0 ? n : 5;
+})();
 const MAX_VERSIONS = (() => {
   const raw = process.env.EVOLVE_MAX_VERSIONS;
   if (raw === undefined || raw === '') return 999;
@@ -40,7 +47,7 @@ const SECURITY_HEADERS = {
   'Cache-Control': 'no-store',
 };
 
-const FORBIDDEN_JS_RE = /\b(?:fetch|eval)\s*\(|XMLHttpRequest|WebSocket|EventSource|new\s+Function|localStorage|sessionStorage|document\s*\.\s*cookie|window\s*\.\s*open|location\s*\.\s*(?:href|assign|replace)|document\s*\.\s*write/i;
+const FORBIDDEN_JS_RE = /\b(?:fetch|eval|setInterval|requestAnimationFrame)\s*\(|XMLHttpRequest|WebSocket|EventSource|new\s+Function|localStorage|sessionStorage|document\s*\.\s*cookie|window\s*\.\s*open|location\s*\.\s*(?:href|assign|replace)|document\s*\.\s*write/i;
 
 class AppError extends Error {
   constructor(status, code) {
@@ -299,7 +306,10 @@ function mockRawMutation(version) {
 // Model prompt.
 // ---------------------------------------------------------------------------
 
-const MUTATION_BRIEF = `You are the mutation daemon inside HALF//LIGHT, a single-file ASCII/text cyberpunk open-world browser game set in Vesper-9. The game is a self-modifying loop: every accepted mutation appends a new layer (CSS + JS + identity) to the city, stands up a new cumulative version, and redirects the player to _vN, which auto-resumes from saved state. Write the next layer as if the city itself were mutating around the player.
+const MUTATION_BRIEF = `You are the mutation daemon inside HALF//LIGHT, a single-file ASCII/text cyberpunk open-world browser game set in Vesper-9. The game is a self-modifying loop: every accepted mutation appends a new layer (CSS + JS + identity) to the city, stands up a new cumulative version, and redirects the player to _vN, which auto-resumes from saved state. Write the next layer as if the city were evolving its story around the player.
+
+PRIMARY DIRECTION — STORY, QUESTS, PEOPLE
+The city should change through its narrative, not through an accumulation of visual gimmicks. Every mutation must add or advance at least one story element the player can actually encounter: a new quest or objective, a new character/NPC voice, a new dialogue branch, a rumor or lead, a faction/relationship consequence, a new place or piece of lore, or a reaction from existing people to what the player just did. Pure weather, particle, screen-filter, HUD-widget or animation layers are not wanted unless the player's directive explicitly asks for one — and even then include a story hook. Prefer compact dialogue, consequences, clues and quest state over new DOM chrome. Existing layers stay loaded forever, so keep each new layer light.
 
 OUTPUT CONTRACT — return EXACTLY ONE JSON object and nothing else. No markdown, no code fences, no HTML wrapper, no commentary, no tool calls. Use this exact shape:
 {
@@ -308,19 +318,20 @@ OUTPUT CONTRACT — return EXACTLY ONE JSON object and nothing else. No markdown
   "summary_de": "idiomatic German equivalent, <= 200 chars",
   "ticker_en": "short topbar ticker line <= 80 chars, or empty",
   "ticker_de": "German equivalent or empty",
-  "css": "CSS string <= 8000 chars (may be empty)",
-  "js": "JavaScript function body <= 12000 chars (may be empty)"
+  "css": "CSS string <= 5000 chars (optional; usually small or empty)",
+  "js": "JavaScript function body <= 9000 chars (story mutations should use js)"
 }
 Rules:
-- At least one of css/js must be non-empty. Using both is better when the mutation should feel alive.
+- story first: add or advance a quest, character, dialogue, rumor, relationship or consequence. A mutation with only decorative CSS/animations/weather/particles will be considered a failure.
+- At least one of css/js must be non-empty; story logic belongs in js. Use css only for light layout/colour of story UI (aim <= 2000 chars). Keep total code compact: 2-6 KB is typical; only go larger when the story genuinely needs it.
 - css is raw CSS only. js is raw JavaScript ONLY: the body of a function, not a full script and not HTML. Never include a <style> or <script> wrapper, never include a closing style/script tag, and never wrap the JSON in code fences.
 - name is a short, punchy codename. summaries are one sentence each; summary_de must be idiomatic German, not a literal gloss. tickers are optional single-line topbar broadcasts (<= 80 chars); write natural German for ticker_de.
-- Aim for something strong, legible, and specific over many small effects; roughly 3-4 KB total code is a good target. Avoid repeating earlier mutations. Callbacks, contradictions, consequences, and transformations of earlier layers are encouraged.
-- If a manual player directive is present in the request, it MUST strongly shape the mutation — obey its intent and let it visibly transform the city. If there is no directive, riff boldly on the trigger and the existing lineage.
+- If a manual player directive is present in the request, it MUST strongly shape the mutation — obey its intent; if it asks for a visual change, add the requested change plus a story consequence. If there is no directive, write the next story beat / character / quest in the lineage's direction instead of another mood layer.
+- Avoid repeating earlier mutations. Callbacks, contradictions, consequences, and transformations of earlier layers are encouraged.
 - The limits and hook names in this brief are authoritative even if the client prompt below mentions different numbers or shortcuts.
 
 BASE GAME FACTS + HOOKS
-HALF//LIGHT is a terminal-scale open world: the player moves through Vesper-9's ASCII districts, jacks carrier relays, collects echo tapes, talks to locals, and faces endings. The base page is one self-contained HTML file. A mutation is a cumulative layer on top of the base and all earlier layers.
+HALF//LIGHT is a terminal-scale open world: the player moves through Vesper-9's ASCII districts, activates carrier relays, collects echo tapes, talks to locals, explores the gated Rosen House and faces endings. The base page is one self-contained HTML file. A mutation is a cumulative layer on top of the base and all earlier layers.
 
 CSS custom properties on :root:
 --bg, --bg2, --panel, --panel2, --line, --line2, --ink, --ink-dim, --ink-mute, --amber, --hot, --pink, --pink-hot, --cyan, --cyan-hot, --blue, --violet, --yellow, --mint, --red, --mono, --crt.
@@ -329,50 +340,58 @@ Stable DOM (many elements have stable ids):
 #app[data-mode], .crt-scan, .crt-vignette, .topbar, .brand, .ticker#ticker, .statusbar, .world-pane, #viewport, #grid (world rows .grid-row), .vp-district#vp-district, #vp-toast, #vp-prompt, .sidebar, .panel, #mission-title, #mission-text, #relay-track, .terminal#terminal, #log, #overlay, #overlay-card, .title-screen#title-screen.
 
 Runtime API window.HALF_LIGHT_EVO (available after boot; cheap typeof guards are fine):
-- .on(event, fn) -> unsubscribe function; .once(event, fn)
+- .on(event, fn) -> unsubscribe function; .once(event, fn). A 'start' listener registered after boot while already in play is replayed once automatically.
 - .pick(en, de) -> string in the player's current language
 - .log(html, tag='EVO', cls='') -> write a line to the terminal log
 - .toast(html, kind='', ms=2500) -> show a viewport toast
 - .version, .manifest, .lang
-- .state, .lang, .manifest
-- .api -> { get state(), get lang(), get version(), get root(), get viewport(), get grid(), get logEl(), addStyle(id, css), removeStyle(id), addOverlay(id, html), removeOverlay(id) }
+- .state -> live save state: credits (number), elapsed (seconds), player {x, y, dir}, relays (OBJECT of five booleans, not a number), echoes (OBJECT map, not a number), flags (OBJECT; custom story flags may be stored here as plain JSON values), flags.side (number), flags.rosen (object), stats, nodes, shell
+- .api -> { get state(), get lang(), get version(), get district() -> current district id string or null ('capsule','bazaar','helix','gardens','underline','docks','static','rosen'), get relays() -> number 0-5, get echoes() -> number 0-10, get root(), get viewport(), get grid(), get logEl(), addStyle(id, css), removeStyle(id), addOverlay(id, html), removeOverlay(id) }
 
 Events emitted by the base game: ready ({version, lang}); start ({resume, version}); district ({id, name}); relay ({id, count}); echo ({id, count}); blink ({x, y, d, dist}); warp ({id, x, y}); scan ({found, nearest}); dialogue ({name}); interact ({type, id}); side ({}); ending ({kind}); overlay ({type, open}); langchange ({lang}); milestone ({trigger}); evolutionStart ({trigger, auto, directive}); evolutionError ({trigger, error}); evolutionUnavailable ({}).
+
+NARRATIVE AUTHORING CONTRACT — follow strictly:
+1. ACTIVATION: mutation scripts run only AFTER the base game boots and after its init(). On /_vN/?evo=1 the save resumes before your script exists, so 'start' has already fired; E.on('start', ...) is replayed for late listeners, but ALSO initialize immediately from E.api.district / E.api.state.player if your story hook depends on where the player is. Never read state.district (it does not exist) and never coerce E.state.relays/echoes with Number() (they are objects — use E.api.relays and E.api.echoes for counts).
+2. REACHABLE STORY: put the beat where the player already is — react to dialogue/interact/relay/echo/district/side/ending events, append a lead/rumor to the terminal log, extend an existing character's next conversation, or offer a compact dismissible journal/dialogue overlay using existing CSS tokens. Do not add always-visible viewport HUD panels, fullscreen overlays, particle/rain layers or new control schemes. If you show a modal, include a clear close button, Escape handling, and never block the game permanently.
+3. LIGHTWEIGHT DOM + CLEANUP: reuse existing log/toast/modal styles; create fewer than ~40 DOM nodes per layer; remove transient overlays/listeners cleanly; no new fonts or images. If you must position a small tooltip/panel inside #viewport, respect the reserved right-side .art-dock (min-width:1000px): use right: calc(var(--art-dock, 0px) + 9px) or place it on the left/centre; never cover .art-dock or .vp-controls. Prefer not adding layers there at all.
+4. PERSISTENCE + LANGUAGE: store custom quest/story progress on E.state.flags.<uniqueName> as plain JSON values (flags are saved in localStorage by the base save; never touch localStorage yourself). Read missing fields defensively so old saves work. Every visible word must use E.pick(en, de) and re-render on 'langchange'. New characters need a consistent name/role/voice in English and German.
+5. CHECK BEFORE ANSWERING: JS compiles, no page errors, no forbidden API, no setInterval/requestAnimationFrame, no continuous CSS animations/keyframes, no external URLs, visible/readable EN and DE copy, works at 1440x900 and 1280x720, and the story content is reachable within the first few actions after loading (not only via a rare trigger). Keep counts/stat text truthful: use E.api.relays (0–5), E.api.echoes (0–10), state.credits, state.elapsed (seconds).
 
 HOW YOUR JS RUNS
 Your js is inserted as the body of a function that runs once after boot, inside a try/catch IIFE. Top-level return is allowed if you need to bail out early. Subscribe with HALF_LIGHT_EVO.on(...); return values/cleanup are not needed. Any visible words you add must use pick(en, de) (or re-render on langchange), because the player can switch EN/DE live. Keep JS deterministic-ish, cheap, and defensive.
 
 TRIGGER MEANINGS (automatic triggers)
-- first_relay: the first relay just came online — a spark of returning power, an omen, the first rewrite.
-- all_relays: all five carrier relays are live — the city is unstable; go for a bigger regime change, a strange new rule or weather.
-- side_done: the player delivered Mama's noodles to K-0 — tender, human, warm, quietly uncanny kindness.
-- all_tapes: all ten echo tapes are recovered — memory floods and bleeds into the present; a glitchy lyrical layer, a chorus.
-- ending_open / ending_deal / ending_true: post-ending reality rewrites — the city continues in a mutated form after the ending.
-- manual: the player pressed EVOLVE; the directive (if present) is the heart of the mutation.
+- auto_relay: the player just switched on a carrier relay — introduce or advance a person, faction, rumor or quest consequence tied to that relay and its district; avoid visual relay/rain effects.
+- auto_echo: the player recovered an echo tape — let that memory reveal a new clue, character, dialogue hook or follow-up quest; story over static effects.
+- auto_side: the player completed the noodle delivery — follow up with a new small quest, character beat or consequence involving Mama Volt, K-0 or the docks.
+- auto_dialogue: the player just had a conversation — extend that person/place with a new storyline lead, follow-up question, relationship shift or new character to find.
+- auto_district: the player entered a district — give that place a new story hook, local character, rumor or quest lead rooted in the district.
+- auto_ending: the player reached an ending — add a post-ending epilogue beat, character reaction or new story thread while keeping the city explorable.
+- manual: the player pressed EVOLVE and asked the city to change itself; follow the directive, and default to story/quest/character evolution when the directive is broad or empty.
 
 HARD CONSTRAINTS
 - Keep the game playable and all existing UI readable. Never remove core UI, permanently cover the whole screen, darken text to unreadable, or break scrolling.
-- No external resources, URLs, fonts, images, network calls, or remote assets. No storage (cookies/localStorage/sessionStorage), no navigation/reload, no timers faster than ~100ms. CSS animations are fine; prefer no JS timers at all.
-- Forbidden in js: fetch(, XMLHttpRequest, WebSocket, EventSource, eval(, new Function, localStorage, sessionStorage, document.cookie, window.open, location.href, location.assign, location.replace, document.write. Any of these rejects the mutation.
+- No external resources, URLs, fonts, images, network calls, or remote assets. No storage (cookies/localStorage/sessionStorage), no navigation/reload. No setInterval, no requestAnimationFrame, no timers faster than ~100ms; one-shot setTimeout only when essential. Avoid CSS @keyframes/animation loops; tiny transitions are fine.
+- Forbidden in js: fetch(, XMLHttpRequest, WebSocket, EventSource, eval(, new Function, localStorage, sessionStorage, document.cookie, window.open, location.href, location.assign, location.replace, document.write, setInterval(, requestAnimationFrame(. Any of these rejects the mutation.
 - css must not contain a closing style tag (</style, case-insensitive); js must not contain a closing script tag (</script, case-insensitive) — both are rejected as HTML injection.
 - Your js must parse as a JavaScript function body (new Function(js) is used as a compile check).
-- Keep CSS and JS self-contained; your layer is cumulative and stays active in later versions.`;
+- Keep CSS and JS self-contained; your layer is cumulative and stays active in later versions.`
 
 const TRIGGER_MEANING = {
-  first_relay: 'the first relay just came online — a spark of returning power, an omen, the first rewrite.',
-  all_relays: 'all five carrier relays are live — the city is unstable; go for a bigger regime change, a strange new rule or weather.',
-  side_done: "the player delivered Mama's noodles to K-0 — tender, human, warm, quietly uncanny kindness.",
-  all_tapes: 'all ten echo tapes are recovered — memory floods and bleeds into the present; a glitchy lyrical layer, a chorus.',
-  ending_open: "post-ending ('open') reality rewrite — the city continues in a mutated form after the ending.",
-  ending_deal: "post-ending ('deal') reality rewrite — the city continues in a mutated form after the ending.",
-  ending_true: "post-ending ('true') reality rewrite — the city continues in a mutated form after the ending.",
-  manual: 'the player pressed EVOLVE and asked the city to change itself; use the directive if present, otherwise choose a bold new direction.',
-  auto_relay: 'a random auto-evolution pulse answered the player switching on a carrier relay — make the grid visibly answer that touch, tied to the relay and aimed at the player.',
-  auto_echo: 'a random auto-evolution pulse answered the player recovering an echo tape — let the recovered memory bleed into the city and speak back to the player.',
-  auto_side: "a random auto-evolution pulse answered the player completing the noodle side job — reward the small human kindness with a warm, targeted shift.",
-  auto_dialogue: 'a random auto-evolution pulse answered a conversation the player just had — turn the name or idea from that exchange into a visible player-facing change.',
-  auto_district: 'a random auto-evolution pulse answered the player entering a district — let that place notice the player and mutate in relation to where they stand.',
-  auto_ending: 'a random auto-evolution pulse answered the player reaching an ending — rewrite the afterglow around that choice while keeping the city explorable.',
+  first_relay: 'the first relay just came online — introduce a story consequence, person or quest hook tied to this first spark of returning power.',
+  all_relays: 'all five carrier relays are live — advance the city-wide story with a new quest line, faction consequence or character reaction.',
+  side_done: "the player delivered Mama's noodles to K-0 — reward the kindness with a new small quest, character beat or story consequence involving them.",
+  all_tapes: 'all ten echo tapes are recovered — let the archive reveal a new clue, character or epilogue thread rather than a visual overlay.',
+  ending_open: "post-ending ('open') — add an epilogue story beat, character reaction or new thread while keeping the city explorable.",
+  ending_deal: "post-ending ('deal') — add an epilogue story beat, character reaction or new thread while keeping the city explorable.",
+  ending_true: "post-ending ('true') — add an epilogue story beat, character reaction or new thread while keeping the city explorable.",
+  manual: 'the player pressed EVOLVE and asked the city to change itself; honor the directive, defaulting to story/quest/character evolution when it is broad or empty.',
+  auto_relay: 'a random auto-evolution pulse answered the player switching on a carrier relay — add or advance a person, faction, rumor or quest consequence tied to that relay/district; avoid weather/visual relay effects.',
+  auto_echo: 'a random auto-evolution pulse answered the player recovering an echo tape — let the memory reveal a clue, character, dialogue hook or follow-up quest; story over static effects.',
+  auto_side: "a random auto-evolution pulse answered the player completing the noodle side job — follow up with a new small quest, character beat or consequence for Mama Volt, K-0 or the docks.",
+  auto_dialogue: 'a random auto-evolution pulse answered a conversation — extend that person/place with a new story lead, follow-up question, relationship shift or new character to find.',
+  auto_district: 'a random auto-evolution pulse answered the player entering a district — give that district a new story hook, local character, rumor or quest lead rooted there.',
+  auto_ending: 'a random auto-evolution pulse answered the player reaching an ending — add a post-ending epilogue beat, character reaction or new story thread while keeping the city explorable.',
 };
 
 function buildPrompt({ version, latest, trigger, lang, prompt, directive, contextJson, history, lastMutation }) {
@@ -456,22 +475,29 @@ function normalizeMutation(obj) {
   if (!name) throw new Error('name is required (1-32 chars)');
   if (!summaryEn || !summaryDe) throw new Error('summary_en/summary_de is required (1-200 chars)');
   if (!rawCss && !rawJs) throw new Error('at least one of css or js must be non-empty');
+  if (!rawJs) throw new Error('story mutations must include js (css-only visual layers are not accepted)');
   if (/<\/style/i.test(rawCss)) throw new Error('css must not contain a closing style tag');
   if (/<\/script/i.test(rawJs)) throw new Error('js must not contain a closing script tag');
   if (rawJs) {
     const forbidden = FORBIDDEN_JS_RE.exec(rawJs);
     if (forbidden) throw new Error(`js uses a forbidden API: ${forbidden[0]}`);
+    if (/\b(?:E\s*\.\s*state|state|S)\s*\.\s*district\b/.test(rawJs)) {
+      throw new Error('state has no .district field; read the current district from HALF_LIGHT_EVO.api.district and initialize immediately on load');
+    }
+    if (/\bNumber\s*\(\s*(?:[A-Za-z_$][\w$]*\s*\.\s*)?(?:relays|echoes)\b/.test(rawJs)) {
+      throw new Error('state.relays and state.echoes are objects, not numbers; use HALF_LIGHT_EVO.api.relays and HALF_LIGHT_EVO.api.echoes for counts');
+    }
   }
 
-  const css = clipText(rawCss, 8000);
-  const js = clipText(rawJs, 12000);
+  const css = clipText(rawCss, 5000);
+  const js = clipText(rawJs, 9000);
   if (js) {
     try {
       // Compile check only — never executed by the server.
       new Function(js);
     } catch (e) {
       const msg = e && e.message ? String(e.message) : 'syntax error';
-      throw new Error(`js does not compile as a function body${rawJs.length > 12000 ? ' within the 12000-char limit' : ''}: ${msg}`);
+      throw new Error(`js does not compile as a function body${rawJs.length > 9000 ? ' within the 9000-char limit' : ''}: ${msg}`);
     }
   }
   return {
@@ -1098,6 +1124,16 @@ function getPathname(req) {
   return q === -1 ? url : url.slice(0, q);
 }
 
+async function serveDefaultVersion(res) {
+  if (DEFAULT_VERSION > 0) {
+    const file = path.join(ROOT, `_v${DEFAULT_VERSION}`, 'index.html');
+    try { await fsp.access(file); await serveHtml(res, file); return; } catch (e) {
+      if (!e || !['ENOENT', 'ENOTDIR'].includes(e.code)) throw e;
+    }
+  }
+  await serveHtml(res, BASE_INDEX);
+}
+
 async function serveHtml(res, filePath) {
   let data;
   try {
@@ -1165,7 +1201,11 @@ async function handleRequest(req, res) {
     const method = req.method || '';
 
     if (method === 'GET') {
-      if (pathname === '/' || pathname === '/index.html') {
+      if (pathname === '/') {
+        await serveDefaultVersion(res);
+        return;
+      }
+      if (pathname === '/index.html') {
         await serveHtml(res, BASE_INDEX);
         return;
       }
